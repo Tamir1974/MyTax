@@ -240,6 +240,20 @@
     <!-- Main Interactive Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
+        <!-- 4-Day Weather Forecast Strip -->
+        <section aria-label="תחזית מזג אוויר ל-4 ימי הטיול" class="mb-5">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-sun-rain text-sky-600 text-base"></i>
+                    <h2 class="font-display font-bold text-slate-800 text-sm sm:text-base">תחזית מזג אוויר באתונה (5–8 בדצמבר)</h2>
+                </div>
+                <span class="text-xs text-slate-500 hidden sm:inline">לחצו על יום לצפייה בהמלצות הלבוש ובמסלול</span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" id="weather-strip">
+                <!-- Populated dynamically via JavaScript -->
+            </div>
+        </section>
+
         <!-- Day Selector Filter Bar -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 mb-6 sticky top-2 z-30">
             <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="day-tabs">
@@ -692,6 +706,200 @@
         let polylinesLayer;
         let markersById = {};
 
+        // Detailed 4-Day Athens Weather Forecast & Practical Tips
+        const weatherForecastData = {
+            day1: {
+                dayKey: 'day1',
+                shortTitle: 'שבת 05/12',
+                fullTitle: 'שבת, 05 בדצמבר 2026',
+                condition: 'בהיר עד מעונן חלקית',
+                rainChance: '10% סיכוי לגשם',
+                wind: 'רוח קלה',
+                tempDay: '12°',
+                tempNight: '6°',
+                icon: 'fa-cloud-sun',
+                iconColor: 'text-amber-500',
+                accentBorder: 'border-rose-200',
+                accentBg: 'bg-gradient-to-l from-rose-50 via-white to-sky-50/60',
+                badgeBg: 'bg-rose-100 text-rose-800',
+                recommendations: [
+                    'מעיל חם לשעות הערב בכיכר סינטגמה ובשכונת פסירי (הטמפרטורה יורדת ל-6° לאחר השקיעה).',
+                    'נעלי הליכה נוחות להליכה עירונית בין המלון, סינטגמה ו-Little Kook.'
+                ]
+            },
+            day2: {
+                dayKey: 'day2',
+                shortTitle: 'ראשון 06/12',
+                fullTitle: 'ראשון, 06 בדצמבר 2026',
+                condition: 'מעונן חלקית, קריר בבוקר',
+                rainChance: '15% סיכוי לגשם',
+                wind: 'רוח קלה בבוקר',
+                tempDay: '9°–13°',
+                tempNight: '4°–6°',
+                icon: 'fa-sun',
+                iconColor: 'text-sky-500',
+                accentBorder: 'border-sky-200',
+                accentBg: 'bg-gradient-to-l from-sky-50 via-white to-indigo-50/50',
+                badgeBg: 'bg-sky-100 text-sky-800',
+                recommendations: [
+                    'בבוקר באקרופוליס קריר עם רוח קלה – מומלץ להתלבש בשיטת השכבות (קפוצ׳ון + מעיל קל).',
+                    'חובה נעליים עם סוליה אוחזת שאינה מחליקה: אבני השיש העתיקות באקרופוליס חלקלקות בלחות הבוקר.',
+                    'בערב ב-The Christmas Factory בטכנופוליס קר (סביב 6°) – כדאי להביא כובע או צעיף להחלקה על הקרח ולגלגל הענק.'
+                ]
+            },
+            day3: {
+                dayKey: 'day3',
+                shortTitle: 'שני 07/12',
+                fullTitle: 'שני, 07 בדצמבר 2026',
+                condition: 'מעונן חלקית עד מעונן',
+                rainChance: '30% סיכוי לגשם מקומי קצר',
+                wind: 'רוח קרירה ליד הים בערב',
+                tempDay: '8°–11°',
+                tempNight: '3°–5°',
+                icon: 'fa-cloud-rain',
+                iconColor: 'text-emerald-600',
+                accentBorder: 'border-emerald-200',
+                accentBg: 'bg-gradient-to-l from-emerald-50 via-white to-sky-50/60',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                recommendations: [
+                    'תכנון מושלם למזג האוויר: הבוקר ב-Athens Metro Mall ובמסעדת One Piece מקורה ומוגן לחלוטין מגשם.',
+                    'לערב ב-SNFCC (מרכז התרבות סטברוס ניארכוס) ליד הים – הרוח קרירה יותר (כ-5°), כדאי להביא מעיל רוח/גשם קל ומטרייה מתקפלת בתיק.'
+                ]
+            },
+            day4: {
+                dayKey: 'day4',
+                shortTitle: 'שלישי 08/12',
+                fullTitle: 'שלישי, 08 בדצמבר 2026',
+                condition: 'נעים ושמשי לסירוגין',
+                rainChance: '10% סיכוי לגשם',
+                wind: 'רוח חרישית',
+                tempDay: '10°–13°',
+                tempNight: '4°',
+                icon: 'fa-cloud-sun',
+                iconColor: 'text-amber-500',
+                accentBorder: 'border-amber-200',
+                accentBg: 'bg-gradient-to-l from-amber-50 via-white to-orange-50/40',
+                badgeBg: 'bg-amber-100 text-amber-900',
+                recommendations: [
+                    'מזג אוויר אידיאלי לטיול בוקר בפארק ויריד הכריסמס Pedion tou Areos ולסיבוב קניות בשדרת ארמו (Ermou).',
+                    'התלבשו בשיטת הבצל (שכבות קלות מתחת למעיל) שניתן להסיר בקלות בתוך החנויות המחוממות ובשדה התעופה.'
+                ]
+            }
+        };
+
+        // Render Top 4-Day Weather Summary Strip
+        function renderWeatherStrip() {
+            const stripContainer = document.getElementById('weather-strip');
+            if (!stripContainer) return;
+
+            stripContainer.innerHTML = Object.values(weatherForecastData).map(w => {
+                const isSelected = currentDay === w.dayKey;
+                return `
+                    <button onclick="selectDay('${w.dayKey}')" class="text-right rounded-2xl p-3 border transition-all cursor-pointer flex flex-col justify-between ${
+                        isSelected
+                            ? 'bg-navy-900 text-white border-amber-400 shadow-md ring-2 ring-amber-400/40'
+                            : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 shadow-xs'
+                    }">
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <span class="font-display font-bold text-xs sm:text-sm ${isSelected ? 'text-amber-300' : 'text-slate-900'}">${w.shortTitle}</span>
+                            <i class="fa-solid ${w.icon} text-lg ${isSelected ? 'text-amber-400' : w.iconColor}"></i>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between gap-1 w-full">
+                            <div class="font-display font-extrabold text-base sm:text-lg ${isSelected ? 'text-white' : 'text-slate-900'}">
+                                ${w.tempDay} <span class="text-xs font-normal ${isSelected ? 'text-slate-300' : 'text-slate-500'}">/ ${w.tempNight}</span>
+                            </div>
+                            <span class="text-[11px] font-medium truncate ${isSelected ? 'text-sky-300' : 'text-slate-500'}">${w.condition}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Build Dedicated Weather & Recommendations Box for a Specific Day
+        function createDayWeatherCard(dayKey) {
+            const w = weatherForecastData[dayKey];
+            if (!w) return '';
+
+            const tipsList = w.recommendations.map(tip => `
+                <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <i class="fa-solid fa-shirt text-sky-600 mt-1 shrink-0 text-xs"></i>
+                    <span>${tip}</span>
+                </li>
+            `).join('');
+
+            return `
+                <div class="${w.accentBg} border ${w.accentBorder} rounded-2xl p-4 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200/70">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-white shadow-xs border border-slate-200/80 flex items-center justify-center text-xl ${w.iconColor} shrink-0">
+                                <i class="fa-solid ${w.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-display font-bold text-slate-900 text-sm sm:text-base">תחזית מזג אוויר והמלצות לבוש</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${w.badgeBg}">${w.condition}</span>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-3 flex-wrap">
+                                    <span><i class="fa-solid fa-droplet text-sky-500 ml-1"></i>${w.rainChance}</span>
+                                    <span><i class="fa-solid fa-wind text-slate-400 ml-1"></i>${w.wind}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/90 px-3.5 py-2 rounded-xl border border-slate-200/80 self-start sm:self-center shrink-0">
+                            <div class="text-center">
+                                <div class="text-[10px] text-slate-400 font-semibold">יום</div>
+                                <div class="font-display font-extrabold text-sm sm:text-base text-amber-600">${w.tempDay}</div>
+                            </div>
+                            <div class="h-6 w-px bg-slate-200"></div>
+                            <div class="text-center">
+                                <div class="text-[10px] text-slate-400 font-semibold">ערב/לילה</div>
+                                <div class="font-display font-extrabold text-sm sm:text-base text-sky-700">${w.tempNight}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mt-3 space-y-1.5">
+                        ${tipsList}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Build General Winter Weather Summary Banner when "All Days" is selected
+        function createAllDaysWeatherBanner() {
+            return `
+                <div class="bg-gradient-to-l from-sky-50 via-white to-amber-50/60 border border-sky-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+                    <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
+                            <i class="fa-solid fa-temperature-half"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <h3 class="font-display font-extrabold text-slate-900 text-base sm:text-lg">סיכום מזג אוויר והיערכות לטיול (5–8 בדצמבר)</h3>
+                                <span class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">8°–13° ביום • 3°–6° בערב</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                תחילת דצמבר באתונה מתאפיינת בימים נעימים וקרירים (9°–13°) ובערבים קרים (3°–6°), עם סיכוי קל לגשם מקומי קצר ביום שני (07/12).
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+                                <div class="bg-white/90 border border-slate-200/80 rounded-xl p-2.5 text-xs text-slate-700 flex items-start gap-2">
+                                    <i class="fa-solid fa-layer-group text-amber-500 mt-0.5 shrink-0"></i>
+                                    <span><strong>שיטת השכבות:</strong> חולצה, קפוצ׳ון ומעיל חם לערב (כולל כובע/צעיף להחלקה על הקרח).</span>
+                                </div>
+                                <div class="bg-white/90 border border-slate-200/80 rounded-xl p-2.5 text-xs text-slate-700 flex items-start gap-2">
+                                    <i class="fa-solid fa-shoe-prints text-emerald-600 mt-0.5 shrink-0"></i>
+                                    <span><strong>נעליים אוחזות:</strong> סוליה מונעת החלקה חיונית לאבני השיש החלקלקות באקרופוליס.</span>
+                                </div>
+                                <div class="bg-white/90 border border-slate-200/80 rounded-xl p-2.5 text-xs text-slate-700 flex items-start gap-2">
+                                    <i class="fa-solid fa-umbrella text-sky-600 mt-0.5 shrink-0"></i>
+                                    <span><strong>מטרייה ומעיל רוח:</strong> מומלצים בתיק ליום שני בערב ליד הים (SNFCC).</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         // Reliable Esri ArcGIS tile layers (zero 403 blocks or API key watermarks in sandboxed iframes)
         const tileLayersConfig = {
             street: {
@@ -934,6 +1142,13 @@
             const container = document.getElementById('itinerary-container');
             container.innerHTML = '';
 
+            // Add general Athens winter summary banner when viewing all days
+            if (currentDay === 'all') {
+                const summaryWrapper = document.createElement('div');
+                summaryWrapper.innerHTML = createAllDaysWeatherBanner();
+                container.appendChild(summaryWrapper);
+            }
+
             const daysMetadata = [
                 { key: 'day1', title: 'יום 1 • שבת, 05 בדצמבר 2026', subtitle: 'נחיתה, אורות החג הראשונים ו-Little Kook', badgeColor: 'bg-rose-500' },
                 { key: 'day2', title: 'יום 2 • ראשון, 06 בדצמבר 2026', subtitle: 'אקרופוליס, מתחם STOA, אקסטרים VR ופסטיבל טכנופוליס', badgeColor: 'bg-sky-500' },
@@ -951,7 +1166,7 @@
                 const daySection = document.createElement('section');
                 daySection.className = 'space-y-4';
 
-                // Day Section Header
+                // Day Section Header + Dedicated Weather & Recommendations Card
                 daySection.innerHTML = `
                     <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl shadow-xs border border-slate-200">
                         <div class="flex items-center gap-3">
@@ -965,6 +1180,7 @@
                             ${dayStops.length} תחנות
                         </span>
                     </div>
+                    ${createDayWeatherCard(dayMeta.key)}
                 `;
 
                 const cardsWrapper = document.createElement('div');
@@ -1065,6 +1281,7 @@
                 }
             });
 
+            renderWeatherStrip();
             renderItinerary();
             renderMapElements();
         }
@@ -1138,6 +1355,7 @@
 
         // --- 6. BOOTSTRAP APP ---
         window.addEventListener('DOMContentLoaded', () => {
+            renderWeatherStrip();
             renderItinerary();
             initMap();
         });
