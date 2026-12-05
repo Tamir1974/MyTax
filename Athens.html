@@ -189,7 +189,7 @@
                     <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center gap-3">
                         <div class="text-right">
                             <div class="text-xs text-slate-300">התקדמות בטיול</div>
-                            <div id="progress-text" class="text-sm font-bold text-amber-400">0 מתוך 18 הושלמו</div>
+                            <div id="progress-text" class="text-sm font-bold text-amber-400">0 מתוך 20 הושלמו</div>
                         </div>
                         <div class="w-12 h-12 rounded-full bg-navy-900 border-2 border-amber-400 flex items-center justify-center font-display font-bold text-sm text-white" id="progress-percent">
                             0%
@@ -523,13 +523,13 @@
                 dayLabel: 'ראשון, 06/12/2026',
                 dayColor: '#0ea5e9', // Sky Blue
                 stepNumber: 1,
-                time: '09:00 - 12:15',
-                title: 'האקרופוליס, הפרתנון ומוזיאון האקרופוליס',
-                locationName: 'Acropolis & Acropolis Museum',
+                time: '09:00 - 11:00',
+                title: 'האקרופוליס והפרתנון',
+                locationName: 'Acropolis of Athens',
                 category: 'היסטוריה ותרבות',
                 categoryIcon: 'fa-landmark',
                 categoryBadge: 'bg-amber-100 text-amber-900',
-                description: 'עלייה בשעות הבוקר המוקדמות אל פסגת אתונה לפני העומס לסיור בפרתנון ובמקדש אתנה ניקה, ומשם ירידה דרך שכונת אנפיוטיקה אל מוזיאון האקרופוליס החדשני ורצפת הזכוכית.',
+                description: 'עלייה בשעות הבוקר המוקדמות אל פסגת אתונה לפני העומס לסיור מודרך או עצמאי בפרתנון, מקדש אתנה ניקה והאודיאון של הרודס אטיקוס.',
                 distanceInfo: '1.3 ק"מ מהמלון • 15–18 דק׳ הליכה בעלייה מתונה',
                 lat: 37.9715,
                 lng: 23.7257,
@@ -538,11 +538,31 @@
                 navLabel: 'נווט לאקרופוליס'
             },
             {
-                id: 'd2-2',
+                id: 'd2-1b',
                 day: 'day2',
                 dayLabel: 'ראשון, 06/12/2026',
                 dayColor: '#0ea5e9',
                 stepNumber: 2,
+                time: '11:00 - 12:15',
+                title: 'מוזיאון האקרופוליס החדש',
+                locationName: 'Acropolis Museum (Dionysiou Areopagitou 15)',
+                category: 'היסטוריה ותרבות',
+                categoryIcon: 'fa-building-columns',
+                categoryBadge: 'bg-amber-100 text-amber-900',
+                description: 'ירידה מהגבעה אל מוזיאון האקרופוליס המרשים – הליכה מעל רצפת זכוכית החושפת עתיקות מתחת לרגליים ותצוגת פסלי הפרתנון המקוריים.',
+                distanceInfo: '350 מטר מיציאת האקרופוליס • 5 דק׳ הליכה',
+                lat: 37.9684,
+                lng: 23.7285,
+                navLat: 37.9684,
+                navLng: 23.7285,
+                navLabel: 'נווט למוזיאון האקרופוליס'
+            },
+            {
+                id: 'd2-2',
+                day: 'day2',
+                dayLabel: 'ראשון, 06/12/2026',
+                dayColor: '#0ea5e9',
+                stepNumber: 3,
                 time: '12:15 - 13:00',
                 title: 'שוק הפופ-אפ בתיסיו – Thissio Pop-Up',
                 locationName: 'Apostolou Pavlou Pedestrian Promenade (Thissio)',
@@ -562,14 +582,14 @@
                 day: 'day2',
                 dayLabel: 'ראשון, 06/12/2026',
                 dayColor: '#0ea5e9',
-                stepNumber: 3,
-                time: '13:15 - 14:30',
+                stepNumber: 4,
+                time: '13:00 - 14:00',
                 title: 'ארוחת צהריים תוססת במתחם STOA',
                 locationName: 'STOA (אזור Stadiou / Kolokotroni / Lekka)',
                 category: 'קולינריה',
                 categoryIcon: 'fa-utensils',
                 categoryBadge: 'bg-orange-100 text-orange-800',
-                description: 'הליכה לפסאז׳ים המקורים והמגניבים של מרכז העיר (Stoa). שפע של אוכל רחוב שווה, המבורגרים מעולים, סופלאקי מודרני ואווירה צעירה ותוססת.',
+                description: 'הליכה לפסאז׳ים המקורים והמגניבים של מרכז העיר (Stoa). שפע של אוכל רחוב שווה, פסטה טרייה, בייגלים אמריקאיים ואווירה צעירה ותוססת.',
                 distanceInfo: '1.2 ק"מ מ-Thissio Pop-Up • 15 דק׳ הליכה (או תחנה אחת במטרו ל-Syntagma)',
                 culinaryOptions: [
                     {
@@ -600,8 +620,8 @@
                 day: 'day2',
                 dayLabel: 'ראשון, 06/12/2026',
                 dayColor: '#0ea5e9',
-                stepNumber: 4,
-                time: '14:40 - 15:50',
+                stepNumber: 5,
+                time: '14:00 - 14:45',
                 title: 'מוזיאון האשליות (Museum of Illusions)',
                 locationName: 'Museum of Illusions Athens (Ermou 119)',
                 category: 'אטרקציה',
@@ -616,11 +636,57 @@
                 navLabel: 'נווט למוזיאון האשליות'
             },
             {
+                id: 'd2-4b',
+                day: 'day2',
+                dayLabel: 'ראשון, 06/12/2026',
+                dayColor: '#0ea5e9',
+                stepNumber: 6,
+                time: '14:45 - 16:15',
+                title: 'שוק מונסטיראקי ושדרת ארמו – קניות ומתוקים',
+                locationName: 'Monastiraki Bazaar & Ermou Street',
+                category: 'שופינג וקולינריה',
+                categoryIcon: 'fa-store',
+                categoryBadge: 'bg-pink-100 text-pink-800',
+                description: 'סיבוב שופינג ואווירת רחוב תוססת בכיכר מונסטיראקי, שוק הפשפשים ומדרחוב ארמו הצמוד למלון, כולל עצירה למתוקים או נשנוש לפני היציאה לאקסטרים VR.',
+                distanceInfo: '150 מטר ממוזיאון האשליות • 2 דק׳ הליכה (צמוד למלון)',
+                culinaryOptions: [
+                    {
+                        id: 'food-13',
+                        name: 'Lefteris o Politis (מ-1951)',
+                        walk: '5 דק׳ הליכה מהמלון (Romvis 18 • שימו לב: סגור בימי ראשון)',
+                        desc: 'הסופלאקי ההיסטורי של אתונה: פיתה רכה עם קבב מתובל דק על הגריל, עגבנייה, בצל, פטרוזיליה ופפריקה (פתוח בשני–שבת).',
+                        lat: 37.9785,
+                        lng: 23.7295
+                    },
+                    {
+                        id: 'food-14',
+                        name: 'Chillbox',
+                        walk: '1–2 דק׳ הליכה מהמלון (מונסטיראקי / ארמו)',
+                        desc: 'פרוזן יוגורט וגלידה יוונית קרמית עם עשרות תוספות (פירות, שוקולדים, עוגיות) וופל בלגי.',
+                        lat: 37.9763,
+                        lng: 23.7265
+                    },
+                    {
+                        id: 'food-15',
+                        name: 'Choureal – Choux & Profiterole',
+                        walk: '2 דק׳ הליכה מהמלון (Diomeias 2, פינת Ermou)',
+                        desc: 'פחזניות פרופיטרול טריות שממלאים במקום בגלידת וניל או קרם פטיסייר ומצפים בשוקולד חם לבחירה ותוספות.',
+                        lat: 37.9761,
+                        lng: 23.7322
+                    }
+                ],
+                lat: 37.9764,
+                lng: 23.7262,
+                navLat: 37.9764,
+                navLng: 23.7262,
+                navLabel: 'נווט למונסטיראקי'
+            },
+            {
                 id: 'd2-5',
                 day: 'day2',
                 dayLabel: 'ראשון, 06/12/2026',
                 dayColor: '#0ea5e9',
-                stepNumber: 5,
+                stepNumber: 7,
                 time: '16:30 - 18:15',
                 title: 'אקסטרים VR ללא כבלים – Retro VRcade',
                 locationName: 'Retro VRcade (סניף Kallithea)',
@@ -628,7 +694,7 @@
                 categoryIcon: 'fa-vr-cardboard',
                 categoryBadge: 'bg-indigo-100 text-indigo-800',
                 description: 'מתחם מציאות מדומה מתקדם מסוג Free-Roam (הליכה חופשית בזירה בלי כבלים!). קרבות לייזר טאג עתידניים ב-VR, חדרי בריחה ומשחקי אקשן קבוצתיים.',
-                distanceInfo: '4.5 ק"מ מהמלון • 12–15 דק׳ נסיעה במונית',
+                distanceInfo: '4.5 ק"מ ממונסטיראקי • 12–15 דק׳ נסיעה במונית',
                 lat: 37.9545,
                 lng: 23.7022,
                 navLat: 37.9545,
@@ -640,8 +706,8 @@
                 day: 'day2',
                 dayLabel: 'ראשון, 06/12/2026',
                 dayColor: '#0ea5e9',
-                stepNumber: 6,
-                time: '19:00 - 21:30',
+                stepNumber: 8,
+                time: '18:45 - 21:30',
                 title: 'פסטיבל הכריסמס הגדול – The Christmas Factory',
                 locationName: 'Technopolis (מתחם Gazi)',
                 category: 'כריסמס',
@@ -811,13 +877,13 @@
                 dayLabel: 'שלישי, 08/12/2026',
                 dayColor: '#f59e0b', // Amber
                 stepNumber: 1,
-                time: '09:30 - 10:45',
+                time: '09:30 - 10:30',
                 title: 'השוק המרכזי של אתונה – Varvakios Market',
                 locationName: 'Varvakios Central Municipal Market (Athinas St)',
                 category: 'שווקים וקולינריה',
                 categoryIcon: 'fa-fish',
                 categoryBadge: 'bg-orange-100 text-orange-800',
-                description: 'צ׳ק-אאוט והשארת מזוודות בקבלה, והליכה קצרה צפונה מהמלון אל השוק המרכזי האותנטי והתוסס של אתונה – דוכני תבלינים, זיתים, גבינות יווניות, פירות ים ובשרים באווירה מקומית אמיתית.',
+                description: 'הליכה קצרה צפונה מהמלון אל השוק המרכזי האותנטי והתוסס של אתונה – דוכני תבלינים, זיתים, גבינות יווניות, פירות ים ובשרים באווירה מקומית אמיתית.',
                 distanceInfo: '600 מטר מהמלון • 7 דק׳ הליכה על רחוב Athinas',
                 culinaryOptions: [
                     {
@@ -841,14 +907,14 @@
                 dayLabel: 'שלישי, 08/12/2026',
                 dayColor: '#f59e0b',
                 stepNumber: 2,
-                time: '11:00 - 12:15',
+                time: '10:45 - 12:00',
                 title: 'שוק האמנים וסמטאות פלאקה – Plaka Artisan',
                 locationName: 'Plaka Artisan & Adrianou Street',
                 category: 'שווקים ואמנות',
                 categoryIcon: 'fa-palette',
                 categoryBadge: 'bg-purple-100 text-purple-800',
-                description: 'חזרה למרכז העיר אל סמטאות האומנות הציוריות של רובע פלאקה – דוכני יצירה מקומית, קרמיקה, עבודות עץ ומזכרות ייחודיות בעבודת יד לבר המצווה.',
-                distanceInfo: '900 מטר משוק Varvakios • 11 דק׳ הליכה',
+                description: 'חזרה למרכז העיר אל סמטאות האומנות הציוריות של רובע פלאקה – דוכני יצירה מקומית, קרמיקה, עבודות עץ ומזכרות ייחודיות בעבודת יד לבר המצווה, ומשם חזרה למלון לאיסוף מזוודות ב-12:15.',
+                distanceInfo: '900 מטר משוק Varvakios • 11 דק׳ הליכה (וחזרה 4 דק׳ למלון)',
                 lat: 37.9742,
                 lng: 23.7295,
                 navLat: 37.9742,
@@ -861,45 +927,19 @@
                 dayLabel: 'שלישי, 08/12/2026',
                 dayColor: '#f59e0b',
                 stepNumber: 3,
-                time: '12:15 - 14:15',
-                title: 'שוק מונסטיראקי ושדרת ארמו – קניות אחרונות',
-                locationName: 'Monastiraki Bazaar & Ermou Street',
-                category: 'שופינג וקולינריה',
-                categoryIcon: 'fa-store',
+                time: '13:00 - 15:15',
+                title: 'קניות באאוטלט McArthurGlen Designer Outlet & Smart Park',
+                locationName: 'McArthurGlen Designer Outlet Athens (Spata)',
+                category: 'שופינג',
+                categoryIcon: 'fa-bag-shopping',
                 categoryBadge: 'bg-pink-100 text-pink-800',
-                description: 'מעבר רציף מפלאקה אל שוק הפשפשים של מונסטיראקי ומדרחוב ארמו הצמוד למלון לקניות אחרונות וארוחת צהריים יוונית חמה לפני הטיסה.',
-                distanceInfo: '350 מטר מפלאקה • 4 דק׳ הליכה (צמוד למלון)',
-                culinaryOptions: [
-                    {
-                        id: 'food-13',
-                        name: 'Lefteris o Politis (מ-1951)',
-                        walk: '5 דק׳ הליכה מהמלון (Romvis 18 • סגור בראשון)',
-                        desc: 'הסופלאקי ההיסטורי של אתונה: פיתה רכה עם קבב מתובל דק על הגריל, עגבנייה, בצל, פטרוזיליה ופפריקה.',
-                        lat: 37.9785,
-                        lng: 23.7295
-                    },
-                    {
-                        id: 'food-14',
-                        name: 'Chillbox',
-                        walk: '1–2 דק׳ הליכה מהמלון (מונסטיראקי / ארמו)',
-                        desc: 'פרוזן יוגורט וגלידה יוונית קרמית עם עשרות תוספות (פירות, שוקולדים, עוגיות) וופל בלגי.',
-                        lat: 37.9763,
-                        lng: 23.7265
-                    },
-                    {
-                        id: 'food-15',
-                        name: 'Choureal – Choux & Profiterole',
-                        walk: '2 דק׳ הליכה מהמלון (Diomeias 2, פינת Ermou)',
-                        desc: 'פחזניות פרופיטרול טריות שממלאים במקום בגלידת וניל או קרם פטיסייר ומצפים בשוקולד חם לבחירה ותוספות.',
-                        lat: 37.9761,
-                        lng: 23.7322
-                    }
-                ],
-                lat: 37.9764,
-                lng: 23.7262,
-                navLat: 37.9764,
-                navLng: 23.7262,
-                navLabel: 'נווט למונסטיראקי'
+                description: 'יציאה מהמלון עם המזוודות ב-12:15 לכפר הקניות הפתוח והגדול ביוון בדרך לשדה התעופה! מעל 100 חנויות מותגים בהנחות 30%–70% (Nike, Adidas, Puma, Vans, Levi’s, Tommy Hilfiger ועוד) וצמוד אליו מרכז Smart Park עם Jumbo, Zara ומתחם מסעדות.',
+                distanceInfo: '28 ק"מ מהמלון • 30–35 דק׳ במונית (יושב ממש על הציר לשדה התעופה!)',
+                lat: 37.9815,
+                lng: 23.9045,
+                navLat: 37.9815,
+                navLng: 23.9045,
+                navLabel: 'נווט ל-McArthurGlen Outlet'
             },
             {
                 id: 'd4-4',
@@ -907,14 +947,14 @@
                 dayLabel: 'שלישי, 08/12/2026',
                 dayColor: '#f59e0b',
                 stepNumber: 4,
-                time: '14:45 - 17:50',
-                title: 'יציאה לשדה התעופה וטיסה חזרה לחיפה',
+                time: '15:30 - 17:50',
+                title: 'המשך קצר לשדה התעופה וטיסה חזרה לחיפה',
                 locationName: 'Athens International Airport (ATH)',
                 category: 'טיסה ומלון',
                 categoryIcon: 'fa-plane-departure',
                 categoryBadge: 'bg-slate-200 text-slate-800',
-                description: 'איסוף המזוודות מהמלון בשעה 14:45 ויציאה לשדה התעופה. המראה בטיסה E2704 בשעה 17:50 ונחיתה בחיפה ב-20:35. נסיעה טובה ומזל טוב לבר המצווה!',
-                distanceInfo: '34 ק"מ מהמלון לשדה • 40–45 דק׳ במונית או במטרו',
+                description: 'יציאה מ-McArthurGlen בשעה 15:15 והגעה מהירה לשדה התעופה של אתונה (ATH). המראה בטיסה E2704 בשעה 17:50 ונחיתה בחיפה ב-20:35. נסיעה טובה ומזל טוב לבר המצווה!',
+                distanceInfo: '11 ק"מ מהאאוטלט לשדה התעופה • 12–15 דק׳ נסיעה במונית',
                 excludeFromMap: true,
                 lat: 37.9774,
                 lng: 23.7277,
@@ -1472,9 +1512,9 @@
 
             const daysMetadata = [
                 { key: 'day1', title: 'יום 1 • שבת, 05 בדצמבר 2026', subtitle: 'נחיתה, אורות החג הראשונים ו-Little Kook', badgeColor: 'bg-rose-500' },
-                { key: 'day2', title: 'יום 2 • ראשון, 06 בדצמבר 2026', subtitle: 'אקרופוליס, שוק Thissio Pop-Up, מתחם STOA, אקסטרים VR ופסטיבל טכנופוליס', badgeColor: 'bg-sky-500' },
+                { key: 'day2', title: 'יום 2 • ראשון, 06 בדצמבר 2026', subtitle: 'אקרופוליס, Thissio Pop-Up, STOA, מונסטיראקי וארמו, אקסטרים VR ופסטיבל טכנופוליס', badgeColor: 'bg-sky-500' },
                 { key: 'day3', title: 'יום 3 • שני, 07 בדצמבר 2026', subtitle: 'סדנת פיסול Atelier Georgiou, קניות ב-Metro Mall, מסעדת One Piece, SNFCC ו-Pedion tou Areos', badgeColor: 'bg-emerald-500' },
-                { key: 'day4', title: 'יום 4 • שלישי, 08 בדצמבר 2026', subtitle: 'שוק Varvakios, שוק האמנים בפלאקה, מונסטיראקי ושדרת ארמו', badgeColor: 'bg-amber-500' }
+                { key: 'day4', title: 'יום 4 • שלישי, 08 בדצמבר 2026', subtitle: 'שוק Varvakios, שוק האמנים בפלאקה ואאוטלט McArthurGlen בדרך לשדה התעופה', badgeColor: 'bg-amber-500' }
             ];
 
             const visibleDays = currentDay === 'all' 
