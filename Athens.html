@@ -106,6 +106,27 @@
             font-family: 'Rubik', sans-serif;
         }
 
+        /* Special Food Marker Styling */
+        .food-marker-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(234, 88, 12, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 13px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .food-marker-badge:hover {
+            transform: scale(1.22);
+            box-shadow: 0 5px 14px rgba(234, 88, 12, 0.8);
+            z-index: 1000 !important;
+        }
+
         /* Leaflet RTL Popup Fixes */
         .leaflet-popup-content-wrapper {
             border-radius: 16px;
@@ -296,7 +317,11 @@
                             <i class="fa-solid fa-location-dot text-rose-600 text-lg"></i>
                             <h2 class="font-display font-bold text-slate-800 text-base">מפת ניווט ומסלולים</h2>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="toggleFoodMarkers()" id="food-markers-toggle-btn" class="text-xs font-bold bg-orange-500 hover:bg-orange-400 text-white border border-orange-600 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs" title="הצג או הסתר מסעדות על המפה">
+                                <i class="fa-solid fa-utensils"></i>
+                                <span>מסעדות במפה (15)</span>
+                            </button>
                             <button onclick="switchTileLayer()" id="layer-toggle-btn" class="text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs" title="החלף סגנון מפה">
                                 <i class="fa-solid fa-satellite text-sky-600"></i>
                                 <span>תצוגת לוויין</span>
@@ -314,10 +339,12 @@
                     <!-- Map Legend -->
                     <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                         <div class="flex items-center gap-3 flex-wrap">
+                            <span class="flex items-center gap-1 font-semibold text-navy-900"><span class="w-3 h-3 rounded-full bg-navy-900 border border-amber-400 inline-block"></span> מלון</span>
                             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> שבת</span>
                             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> ראשון</span>
                             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> שני</span>
                             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> שלישי</span>
+                            <span class="flex items-center gap-1 font-bold text-orange-600"><span class="w-4 h-4 rounded-full bg-orange-500 text-white inline-flex items-center justify-center text-[9px]"><i class="fa-solid fa-utensils"></i></span> אוכל (15)</span>
                         </div>
                         <span class="text-[11px] text-slate-400">לחצו על סיכה לניווט מהיר</span>
                     </div>
@@ -404,11 +431,10 @@
                 categoryBadge: 'bg-slate-200 text-slate-800',
                 description: 'נחיתה בטיסה E2703 מחיפה בשעה 17:10. איסוף מזוודות ונסיעה למלון Hellenic Vibes Smart Hotel (רחוב Agias Eirinis 7 / Ermou 66) לצ׳ק-אין והתארגנות.',
                 distanceInfo: '34 ק"מ מהשדה למלון • 40–45 דק׳ במונית או במטרו (קו כחול לתחנת Monastiraki)',
-                lat: 37.9364,
-                lng: 23.9445,
-                secondaryLat: 37.9776,
-                secondaryLng: 23.7277,
-                navLat: 37.9776,
+                excludeFromMap: true,
+                lat: 37.9774,
+                lng: 23.7277,
+                navLat: 37.9774,
                 navLng: 23.7277,
                 navLabel: 'נווט למלון'
             },
@@ -417,7 +443,7 @@
                 day: 'day1',
                 dayLabel: 'שבת, 05/12/2026',
                 dayColor: '#f43f5e',
-                stepNumber: 2,
+                stepNumber: 1,
                 time: '19:30 - 20:15',
                 title: 'עץ חג המולד הענק בכיכר סינטגמה',
                 locationName: 'Syntagma Square (כיכר סינטגמה)',
@@ -428,18 +454,20 @@
                 distanceInfo: '700 מטר מהמלון • 9 דק׳ הליכה נינוחה',
                 culinaryOptions: [
                     {
+                        id: 'food-1',
                         name: 'Fetamimeli (Feta Me Meli)',
                         walk: '1 דק׳ הליכה מהמלון (Agias Eirinis)',
                         desc: 'גבינת פטה קריספית מטוגנת בבצק פילו עם דבש ושומשום, לצד סופלאקי ומאפים יווניים חמים.',
                         lat: 37.9776,
-                        lng: 23.7279
+                        lng: 23.7274
                     },
                     {
+                        id: 'food-2',
                         name: 'Ergon House Athens',
                         walk: '4 דק׳ הליכה מהמלון (Mitropoleos 23)',
                         desc: 'שוק אוכל ומסעדה יוונית מודרנית מרשימה עם מעדנייה, מאפייה, פיצות טאבון, בשרים ומנות שרינג יווניות.',
-                        lat: 37.9760,
-                        lng: 23.7312
+                        lat: 37.9758,
+                        lng: 23.7315
                     }
                 ],
                 lat: 37.9755,
@@ -453,7 +481,7 @@
                 day: 'day1',
                 dayLabel: 'שבת, 05/12/2026',
                 dayColor: '#f43f5e',
-                stepNumber: 3,
+                stepNumber: 2,
                 time: '20:30 - 22:00',
                 title: 'אגדת כריסמס ב-Little Kook וארוחת סופלאקי',
                 locationName: 'Little Kook (שכונת Psiri)',
@@ -464,24 +492,26 @@
                 distanceInfo: '900 מטר מסינטגמה • 11 דק׳ הליכה (3 דק׳ מהמלון)',
                 culinaryOptions: [
                     {
+                        id: 'food-3',
                         name: 'Loukoumadaki (Lukumades)',
                         walk: '1–2 דק׳ הליכה מהמלון (Aiolou 21)',
                         desc: 'סופגניות יווניות חמות ופריכות שמטוגנות במקום עם דבש וקינמון, שוקולד, פיסטוק או גלידה.',
                         lat: 37.9779,
-                        lng: 23.7274
+                        lng: 23.7282
                     },
                     {
+                        id: 'food-4',
                         name: 'Hans & Gretel',
                         walk: '2 דק׳ הליכה מהמלון (כיכר מונסטיראקי / Adrianou)',
                         desc: 'חנות ממתקים מהאגדות: קיורטוש חם מגולגל במילוי גלידה או שוקולד, ג׳לאטו צבעוני וופל בועות (Bubble Waffle).',
-                        lat: 37.9762,
+                        lat: 37.9765,
                         lng: 23.7258
                     }
                 ],
-                lat: 37.9781,
-                lng: 23.7244,
-                navLat: 37.9781,
-                navLng: 23.7244,
+                lat: 37.9786,
+                lng: 23.7254,
+                navLat: 37.9786,
+                navLng: 23.7254,
                 navLabel: 'נווט ל-Little Kook'
             },
 
@@ -520,10 +550,10 @@
                 categoryBadge: 'bg-purple-100 text-purple-800',
                 description: 'הליכה נינוחה לאורך מדרחוב Apostolou Pavlou המרהיב למרגלות האקרופוליס – דוכני פופ-אפ של אמנים מקומיים, תכשיטים, מזכרות בעבודת יד, אמני רחוב ותצפית פתוחה על הפרתנון.',
                 distanceInfo: '700 מטר ממוזיאון האקרופוליס • 9 דק׳ הליכה על המדרחוב',
-                lat: 37.9765,
-                lng: 23.7202,
-                navLat: 37.9765,
-                navLng: 23.7202,
+                lat: 37.9762,
+                lng: 23.7212,
+                navLat: 37.9762,
+                navLng: 23.7212,
                 navLabel: 'נווט ל-Thissio Pop-Up'
             },
             {
@@ -542,24 +572,26 @@
                 distanceInfo: '1.2 ק"מ מ-Thissio Pop-Up • 15 דק׳ הליכה (או תחנה אחת במטרו ל-Syntagma)',
                 culinaryOptions: [
                     {
+                        id: 'food-5',
                         name: 'Mailo’s – The Pasta Project',
                         walk: '3–5 דק׳ הליכה מהמלון (אזור Stoa / Kolokotroni)',
                         desc: 'פסטה טרייה מהירה בכוס שמכינים מול העיניים עם רטבים עשירים (בולונז, שמנת כמהין, פסטו ופרמזן).',
-                        lat: 37.9782,
-                        lng: 23.7312
+                        lat: 37.9788,
+                        lng: 23.7316
                     },
                     {
+                        id: 'food-6',
                         name: 'מסעדת בייגל ב-Dragatsaniou 8 (The Bagel Bar)',
                         walk: '5 דק׳ מהמלון • 1 דק׳ מ-STOA (כיכר קלאפתמונוס)',
                         desc: 'בייגלים אמריקאיים טריים אפויים במקום עם מילויים עשירים – גבינת שמנת וסלמון מעושן, ביצים או אבוקדו.',
-                        lat: 37.9794,
-                        lng: 23.7319
+                        lat: 37.9803,
+                        lng: 23.7314
                     }
                 ],
-                lat: 37.9786,
-                lng: 23.7317,
-                navLat: 37.9786,
-                navLng: 23.7317,
+                lat: 37.9792,
+                lng: 23.7312,
+                navLat: 37.9792,
+                navLng: 23.7312,
                 navLabel: 'נווט למתחם STOA'
             },
             {
@@ -577,9 +609,9 @@
                 description: 'עצירה קלילה ומצחיקה במרחק דקה מהמלון שלכם – חדרי אשליות אופטיות, מנהרת מערבולת ותמונות בר מצווה יצירתיות ומגניבות.',
                 distanceInfo: '550 מטר מ-Stoa • 7 דק׳ הליכה (צמוד למלון)',
                 lat: 37.9772,
-                lng: 23.7248,
+                lng: 23.7268,
                 navLat: 37.9772,
-                navLng: 23.7248,
+                navLng: 23.7268,
                 navLabel: 'נווט למוזיאון האשליות'
             },
             {
@@ -596,10 +628,10 @@
                 categoryBadge: 'bg-indigo-100 text-indigo-800',
                 description: 'מתחם מציאות מדומה מתקדם מסוג Free-Roam (הליכה חופשית בזירה בלי כבלים!). קרבות לייזר טאג עתידניים ב-VR, חדרי בריחה ומשחקי אקשן קבוצתיים.',
                 distanceInfo: '4.5 ק"מ מהמלון • 12–15 דק׳ נסיעה במונית',
-                lat: 37.9575,
-                lng: 23.7025,
-                navLat: 37.9575,
-                navLng: 23.7025,
+                lat: 37.9545,
+                lng: 23.7022,
+                navLat: 37.9545,
+                navLng: 23.7022,
                 navLabel: 'נווט ל-Retro VRcade'
             },
             {
@@ -616,10 +648,10 @@
                 categoryBadge: 'bg-emerald-100 text-emerald-800',
                 description: 'הפארק המרכזי של חג המולד באתונה! גלגל ענק בגובה 20 מטר עם נוף לעיר המוארת, החלקה על הקרח, קרוסלות, סדנאות, דוכני מתוקים ואוכל רחוב.',
                 distanceInfo: '4 ק"מ מ-VRcade • 10–12 דק׳ במונית (וחזרה 1.8 ק"מ למלון)',
-                lat: 37.9783,
-                lng: 23.7138,
-                navLat: 37.9783,
-                navLng: 23.7138,
+                lat: 37.9784,
+                lng: 23.7142,
+                navLat: 37.9784,
+                navLng: 23.7142,
                 navLabel: 'נווט לטכנופוליס'
             },
 
@@ -640,31 +672,34 @@
                 distanceInfo: '5.5 ק"מ מהמלון • 12 דק׳ במטרו האדום (מ-Syntagma לתחנת Agios Dimitrios)',
                 culinaryOptions: [
                     {
+                        id: 'food-7',
                         name: 'Ergon 72H (בית קפה ומאפייה)',
                         walk: '4 דק׳ הליכה מהמלון (Mitropoleos, בדרך למטרו)',
                         desc: 'מאפים ארטיזנליים בהתפחה של 72 שעות, כריכים מושקעים, קרואסונים ממולאים וקפה איכותי לבוקר.',
                         lat: 37.9762,
-                        lng: 23.7305
+                        lng: 23.7302
                     },
                     {
+                        id: 'food-8',
                         name: 'Joe & The Juice',
                         walk: '5–8 דק׳ הליכה מהמלון (כיכר סינטגמה / ארמו)',
                         desc: 'טוסטים פריכים קלויים במקום (כמו Tunacado ו-Spicy Tuna), שייקים ומיצים סחוטים לדרך.',
                         lat: 37.9756,
-                        lng: 23.7339
+                        lng: 23.7338
                     },
                     {
+                        id: 'food-9',
                         name: 'Overoll Croissanterie',
                         walk: '3 דק׳ הליכה מהמלון (Praxitelous 27 • סגור בראשון)',
                         desc: 'קרואסונריית בוטיק מפורסמת עם מאפי עלים טריים (חמאה, פיסטוק, שוקולד, קרם פטיסייר ומלוחים).',
-                        lat: 37.9786,
+                        lat: 37.9791,
                         lng: 23.7301
                     }
                 ],
                 lat: 37.9404,
-                lng: 23.7402,
+                lng: 23.7401,
                 navLat: 37.9404,
-                navLng: 23.7402,
+                navLng: 23.7401,
                 navLabel: 'נווט ל-Athens Metro Mall'
             },
             {
@@ -683,16 +718,17 @@
                 distanceInfo: '3 ק"מ מהקניון • 8–10 דק׳ במונית (או 2 תחנות מטרו ל-Neos Kosmos)',
                 culinaryOptions: [
                     {
+                        id: 'food-10',
                         name: 'Guarantee (סנדוויצ׳יית גורמה)',
                         walk: 'בשכונת קוקאקי (Veikou 41 • על הציר דרומה, סגור בראשון)',
                         desc: 'כריכים אייקוניים בהתאמה אישית מלחמים טריים, עשרות סוגי גבינות, נקניקים מיוחדים וממרחים ביתיים.',
-                        lat: 37.9647,
-                        lng: 23.7235
+                        lat: 37.9654,
+                        lng: 23.7248
                     }
                 ],
-                lat: 37.9585,
+                lat: 37.9578,
                 lng: 23.7285,
-                navLat: 37.9585,
+                navLat: 37.9578,
                 navLng: 23.7285,
                 navLabel: 'נווט למסעדת One Piece'
             },
@@ -710,9 +746,9 @@
                 categoryBadge: 'bg-emerald-100 text-emerald-800',
                 description: 'מרכז התרבות הענק הופך לממלכת אורות מרהיבה! משטח החלקה על הקרח מעל תעלת המים, מיצגי תאורה ענקיים, מוזיקה חיה ודוכני חג (הכניסה לפארק חינמית).',
                 distanceInfo: '4.8 ק"מ ממסעדת One Piece • 10–12 דק׳ במונית',
-                lat: 37.9396,
+                lat: 37.9401,
                 lng: 23.6915,
-                navLat: 37.9396,
+                navLat: 37.9401,
                 navLng: 23.6915,
                 navLabel: 'נווט למרכז ניארכוס'
             },
@@ -732,17 +768,18 @@
                 distanceInfo: '8.5 ק"מ מ-SNFCC • 18–22 דק׳ במונית (וחזרה 2.5 ק"מ / 10 דק׳ למלון)',
                 culinaryOptions: [
                     {
+                        id: 'food-11',
                         name: 'Stani (מחלבה וקינוחים יווניים מ-1931)',
                         walk: 'אזור אומוניה (Marikas Kotopouli 10 • בין Varvakios לפארק)',
                         desc: 'יוגורט כבשים יווני סמיך עם דבש ואגוזים, ריזוגלו (פודינג אורז וקינמון), קרם קרמל ולוקומדס מסורתיים.',
-                        lat: 37.9854,
-                        lng: 23.7267
+                        lat: 37.9838,
+                        lng: 23.7269
                     }
                 ],
                 lat: 37.9922,
-                lng: 23.7345,
+                lng: 23.7365,
                 navLat: 37.9922,
-                navLng: 23.7345,
+                navLng: 23.7365,
                 navLabel: 'נווט ליריד בפארק'
             },
 
@@ -763,17 +800,18 @@
                 distanceInfo: '600 מטר מהמלון • 7 דק׳ הליכה על רחוב Athinas',
                 culinaryOptions: [
                     {
+                        id: 'food-12',
                         name: 'The Black Salami Microbakery',
                         walk: 'שכונת Exarchia (Zoodochou Pigis 71 • 10 דק׳ הליכה, סגור בשני)',
                         desc: 'מאפיית בוטיק מפורסמת ללחמי מחמצת, פוקצ׳ות, כריכי בשר וגבינות מושקעים ומאפים מיוחדים.',
-                        lat: 37.9855,
-                        lng: 23.7364
+                        lat: 37.9854,
+                        lng: 23.7361
                     }
                 ],
-                lat: 37.9806,
-                lng: 23.7273,
-                navLat: 37.9806,
-                navLng: 23.7273,
+                lat: 37.9814,
+                lng: 23.7276,
+                navLat: 37.9814,
+                navLng: 23.7276,
                 navLabel: 'נווט לשוק Varvakios'
             },
             {
@@ -790,10 +828,10 @@
                 categoryBadge: 'bg-purple-100 text-purple-800',
                 description: 'חזרה למרכז העיר אל סמטאות האומנות הציוריות של רובע פלאקה – דוכני יצירה מקומית, קרמיקה, עבודות עץ ומזכרות ייחודיות בעבודת יד לבר המצווה.',
                 distanceInfo: '900 מטר משוק Varvakios • 11 דק׳ הליכה',
-                lat: 37.9746,
-                lng: 23.7279,
-                navLat: 37.9746,
-                navLng: 23.7279,
+                lat: 37.9742,
+                lng: 23.7295,
+                navLat: 37.9742,
+                navLng: 23.7295,
                 navLabel: 'נווט לשוק האמנים בפלאקה'
             },
             {
@@ -812,31 +850,34 @@
                 distanceInfo: '350 מטר מפלאקה • 4 דק׳ הליכה (צמוד למלון)',
                 culinaryOptions: [
                     {
+                        id: 'food-13',
                         name: 'Lefteris o Politis (מ-1951)',
                         walk: '5 דק׳ הליכה מהמלון (Romvis 18 • סגור בראשון)',
                         desc: 'הסופלאקי ההיסטורי של אתונה: פיתה רכה עם קבב מתובל דק על הגריל, עגבנייה, בצל, פטרוזיליה ופפריקה.',
-                        lat: 37.9776,
-                        lng: 23.7303
+                        lat: 37.9785,
+                        lng: 23.7295
                     },
                     {
+                        id: 'food-14',
                         name: 'Chillbox',
                         walk: '1–2 דק׳ הליכה מהמלון (מונסטיראקי / ארמו)',
                         desc: 'פרוזן יוגורט וגלידה יוונית קרמית עם עשרות תוספות (פירות, שוקולדים, עוגיות) וופל בלגי.',
-                        lat: 37.9765,
-                        lng: 23.7262
+                        lat: 37.9763,
+                        lng: 23.7265
                     },
                     {
+                        id: 'food-15',
                         name: 'Choureal – Choux & Profiterole',
                         walk: '2 דק׳ הליכה מהמלון (Diomeias 2, פינת Ermou)',
                         desc: 'פחזניות פרופיטרול טריות שממלאים במקום בגלידת וניל או קרם פטיסייר ומצפים בשוקולד חם לבחירה ותוספות.',
                         lat: 37.9761,
-                        lng: 23.7324
+                        lng: 23.7322
                     }
                 ],
                 lat: 37.9764,
-                lng: 23.7255,
+                lng: 23.7262,
                 navLat: 37.9764,
-                navLng: 23.7255,
+                navLng: 23.7262,
                 navLabel: 'נווט למונסטיראקי'
             },
             {
@@ -853,8 +894,9 @@
                 categoryBadge: 'bg-slate-200 text-slate-800',
                 description: 'איסוף המזוודות מהמלון בשעה 14:45 ויציאה לשדה התעופה. המראה בטיסה E2704 בשעה 17:50 ונחיתה בחיפה ב-20:35. נסיעה טובה ומזל טוב לבר המצווה!',
                 distanceInfo: '34 ק"מ מהמלון לשדה • 40–45 דק׳ במונית או במטרו',
-                lat: 37.9364,
-                lng: 23.9445,
+                excludeFromMap: true,
+                lat: 37.9774,
+                lng: 23.7277,
                 navLat: 37.9364,
                 navLng: 23.9445,
                 navLabel: 'נווט לשדה התעופה'
@@ -864,13 +906,16 @@
         // --- 2. STATE MANAGEMENT ---
         let currentDay = 'all';
         let highlightFoodOnly = false;
+        let showFoodMarkers = true;
         let completedItems = JSON.parse(localStorage.getItem('athens_barmitzvah_completed') || '{}');
         let map;
         let currentBaseLayer;
         let activeLayerType = 'street';
         let markersLayer;
+        let foodMarkersLayer;
         let polylinesLayer;
         let markersById = {};
+        let foodMarkersById = {};
         let foodHighlighted = false;
 
         // Detailed 4-Day Athens Weather Forecast (Synced with weather.com) & Practical Cold-Weather Tips
@@ -1118,6 +1163,7 @@
             currentBaseLayer.addTo(map);
 
             markersLayer = L.layerGroup().addTo(map);
+            foodMarkersLayer = L.layerGroup().addTo(map);
             polylinesLayer = L.layerGroup().addTo(map);
 
             renderMapElements();
@@ -1163,11 +1209,67 @@
             });
         }
 
-        // Render Markers & Route Polylines on Map
+        // Create Special Food Icon (Distinct Orange Utensils Badge)
+        function createFoodPinIcon() {
+            return L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div class="food-marker-badge" title="אופציית אוכל / קינוח"><i class="fa-solid fa-utensils"></i></div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -16]
+            });
+        }
+
+        // Toggle Food Markers Visibility on Map
+        function toggleFoodMarkers() {
+            showFoodMarkers = !showFoodMarkers;
+            const btn = document.getElementById('food-markers-toggle-btn');
+            if (btn) {
+                if (showFoodMarkers) {
+                    btn.className = 'text-xs font-bold bg-orange-500 hover:bg-orange-400 text-white border border-orange-600 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs';
+                    btn.innerHTML = '<i class="fa-solid fa-utensils"></i><span>מסעדות במפה (15)</span>';
+                    showToast('מוצגות 15 אופציות האוכל על המפה 🍴');
+                } else {
+                    btn.className = 'text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs';
+                    btn.innerHTML = '<i class="fa-solid fa-utensils text-slate-400"></i><span>הצג מסעדות (15)</span>';
+                    showToast('סיכות המסעדות הוסתרו מהמפה');
+                }
+            }
+            renderMapElements();
+        }
+
+        // Fly to a specific food option on the map
+        function focusFoodOnMap(foodId, lat, lng) {
+            if (!map) return;
+            if (!showFoodMarkers) {
+                showFoodMarkers = true;
+                const btn = document.getElementById('food-markers-toggle-btn');
+                if (btn) {
+                    btn.className = 'text-xs font-bold bg-orange-500 hover:bg-orange-400 text-white border border-orange-600 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs';
+                    btn.innerHTML = '<i class="fa-solid fa-utensils"></i><span>מסעדות במפה (15)</span>';
+                }
+                renderMapElements();
+            }
+
+            if (window.innerWidth < 1024) {
+                document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            map.flyTo([lat, lng], 16, { duration: 1.0 });
+            setTimeout(() => {
+                if (foodMarkersById[foodId]) {
+                    foodMarkersById[foodId].openPopup();
+                }
+            }, 550);
+        }
+
+        // Render Markers & Route Polylines on Map (Excluding Airport completely)
         function renderMapElements() {
             markersLayer.clearLayers();
+            foodMarkersLayer.clearLayers();
             polylinesLayer.clearLayers();
             markersById = {};
+            foodMarkersById = {};
 
             // Always add Hotel Marker as Home Base
             const hotelIcon = L.divIcon({
@@ -1191,14 +1293,15 @@
                 </div>
             `);
 
-            // Filter stops by selected day
-            const filteredStops = currentDay === 'all' 
+            // Filter stops by selected day and exclude Airport entries completely from the map
+            const filteredStops = (currentDay === 'all' 
                 ? tripData 
-                : tripData.filter(item => item.day === currentDay);
+                : tripData.filter(item => item.day === currentDay)
+            ).filter(item => !item.excludeFromMap);
 
-            // Group coordinates by day to draw route lines
+            // Group coordinates by day to draw city route lines
             const dayRoutes = {
-                day1: [[37.9774, 23.7277]], // Start from hotel for city walks
+                day1: [[37.9774, 23.7277]],
                 day2: [[37.9774, 23.7277]],
                 day3: [[37.9774, 23.7277]],
                 day4: [[37.9774, 23.7277]]
@@ -1207,14 +1310,8 @@
             const boundsPoints = [[37.9774, 23.7277]];
 
             filteredStops.forEach(stop => {
-                // Skip duplicate airport pin clutter if viewing all days, keep for specific days
-                const isAirport = stop.id === 'd1-1' || stop.id === 'd4-4';
-                if (!isAirport) {
-                    dayRoutes[stop.day].push([stop.lat, stop.lng]);
-                    boundsPoints.push([stop.lat, stop.lng]);
-                } else if (currentDay !== 'all') {
-                    boundsPoints.push([stop.lat, stop.lng]);
-                }
+                dayRoutes[stop.day].push([stop.lat, stop.lng]);
+                boundsPoints.push([stop.lat, stop.lng]);
 
                 const marker = L.marker([stop.lat, stop.lng], {
                     icon: createPinIcon(stop.dayColor, stop.stepNumber)
@@ -1240,6 +1337,42 @@
                 `);
 
                 markersById[stop.id] = marker;
+
+                // Render Special Food Markers attached to this day/stop
+                if (showFoodMarkers && stop.culinaryOptions && stop.culinaryOptions.length > 0) {
+                    stop.culinaryOptions.forEach(opt => {
+                        const foodMarker = L.marker([opt.lat, opt.lng], {
+                            icon: createFoodPinIcon(),
+                            zIndexOffset: 300
+                        }).addTo(foodMarkersLayer);
+
+                        const foodGmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${opt.lat},${opt.lng}`;
+                        foodMarker.bindPopup(`
+                            <div class="min-w-[220px]">
+                                <div class="inline-flex items-center gap-1 text-[11px] font-extrabold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full mb-1">
+                                    <i class="fa-solid fa-utensils"></i>
+                                    <span>אופציית אוכל • ${stop.dayLabel.split(',')[0]}</span>
+                                </div>
+                                <div class="font-bold text-slate-900 text-sm">${opt.name}</div>
+                                <div class="text-[11px] text-amber-700 font-medium mt-0.5">${opt.walk}</div>
+                                <p class="text-xs text-slate-600 mt-1 leading-snug">${opt.desc}</p>
+                                <div class="mt-2.5 flex gap-1.5">
+                                    <a href="${foodGmapsUrl}" target="_blank" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-orange-600 text-white text-xs font-bold py-2 px-2.5 rounded-xl hover:bg-orange-500 transition">
+                                        <i class="fa-solid fa-diamond-turn-right"></i>
+                                        <span>נווט ב-Maps</span>
+                                    </a>
+                                    <button onclick="scrollToCard('${stop.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2 px-2.5 rounded-xl transition cursor-pointer" title="הצג בלוח הזמנים">
+                                        <i class="fa-solid fa-list-ul"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `);
+
+                        if (opt.id) {
+                            foodMarkersById[opt.id] = foodMarker;
+                        }
+                    });
+                }
             });
 
             // Draw dashed route polylines for each visible day
@@ -1261,10 +1394,10 @@
                 }
             });
 
-            // Fit map bounds smoothly
+            // Fit map bounds smoothly over Athens city points (never stretched to airport)
             if (boundsPoints.length > 0) {
                 const bounds = L.latLngBounds(boundsPoints);
-                map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+                map.fitBounds(bounds, { padding: [42, 42], maxZoom: 15 });
             }
         }
 
@@ -1368,7 +1501,7 @@
                             <!-- Step Badge & Time -->
                             <div class="flex items-center gap-2.5 flex-wrap">
                                 <span class="w-7 h-7 rounded-full text-white font-display font-bold text-sm flex items-center justify-center shadow-xs shrink-0" style="background-color: ${stop.dayColor}">
-                                    ${stop.stepNumber}
+                                    ${stop.excludeFromMap ? '<i class="fa-solid fa-plane text-xs"></i>' : stop.stepNumber}
                                 </span>
                                 <span class="font-display font-bold text-sm sm:text-base text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded-lg">
                                     <i class="fa-regular fa-clock text-slate-500 ml-1"></i>${stop.time}
@@ -1426,10 +1559,16 @@
                                             </div>
                                             <p class="text-xs text-slate-600 mt-0.5 leading-snug">${opt.desc}</p>
                                         </div>
-                                        <a href="https://www.google.com/maps/dir/?api=1&destination=${opt.lat},${opt.lng}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1 bg-amber-500 hover:bg-amber-400 text-navy-900 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
-                                            <i class="fa-solid fa-location-arrow"></i>
-                                            <span>נווט</span>
-                                        </a>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button onclick="focusFoodOnMap('${opt.id}', ${opt.lat}, ${opt.lng})" class="inline-flex items-center justify-center gap-1 bg-orange-100 hover:bg-orange-200 text-orange-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="הצג סיכת מסעדה במפה">
+                                                <i class="fa-solid fa-utensils"></i>
+                                                <span>במפה</span>
+                                            </button>
+                                            <a href="https://www.google.com/maps/dir/?api=1&destination=${opt.lat},${opt.lng}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 bg-amber-500 hover:bg-amber-400 text-navy-900 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
+                                                <i class="fa-solid fa-location-arrow"></i>
+                                                <span>נווט</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 `).join('')}
                             </div>
@@ -1485,10 +1624,12 @@
 
                         <!-- Action Buttons -->
                         <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                            ${!stop.excludeFromMap ? `
                             <button onclick="focusOnMap('${stop.id}')" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shadow-xs">
                                 <i class="fa-solid fa-map-location-dot text-amber-400"></i>
                                 <span>הצג במפה</span>
                             </button>
+                            ` : ''}
                             <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-xs">
                                 <i class="fa-solid fa-diamond-turn-right"></i>
                                 <span>${stop.navLabel || 'נווט ב-Google Maps'}</span>
