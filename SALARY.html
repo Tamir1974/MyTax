@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>שעות ושכר – מעקב משמרות והערכת שכר</title>
+<meta name="claude:search" content="אפליקציית מעקב שעות עבודה והערכת שכר בעברית, בממשק מימין לשמאל. מדווחים משמרות, הפסקות ורכיבי שכר, ורואים ברוטו מפורט, הערכת נטו, לוח שנה, דוחות והשוואה לתלוש. דומה לאפליקציות כמו מחשבון שכר ומשמרות.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef2f5; --surface:#ffffff; --ink:#13222d; --muted:#5d6f7c; --line:#d6dee4;
+  --accent:#1f5fd6; --accent-ink:#ffffff; --accent-soft:#e3ecfb;
+  --plan:#b26a00; --plan-soft:#fbf0dc; --ok:#12795a; --warn:#b3261e; --warn-soft:#fbe6e4;
+  --shadow:0 1px 2px rgba(19,34,45,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a22; --surface:#17252f; --ink:#e8eef2; --muted:#9db0bd; --line:#2a3b47;
+    --accent:#6fa0ff; --accent-ink:#0b1a33; --accent-soft:#1c2f4f;
+    --plan:#f0b45a; --plan-soft:#3a2d14; --ok:#52d1a5; --warn:#ff8f86; --warn-soft:#3b1e1c;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a22; --surface:#17252f; --ink:#e8eef2; --muted:#9db0bd; --line:#2a3b47;
+  --accent:#6fa0ff; --accent-ink:#0b1a33; --accent-soft:#1c2f4f;
+  --plan:#f0b45a; --plan-soft:#3a2d14; --ok:#52d1a5; --warn:#ff8f86; --warn-soft:#3b1e1c;
+  --shadow:none; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+#app{max-width:640px;margin:0 auto;padding:0 14px 150px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:12px 0 8px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:20px;font-weight:800;margin:0;flex:1}
+.sel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:46%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:500}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn.sm{padding:5px 10px;font-size:14px}
+.btn.block{width:100%}
+.period{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px}
+.period b{font-size:16px}
+.period button{width:40px;height:36px;border-radius:8px;border:0;background:var(--accent-soft);color:var(--accent);font-size:18px;font-weight:700}
+/* the ledger tape: main figure */
+.tape{background:var(--ink);color:var(--bg);border-radius:16px;padding:16px 16px 12px;margin:10px 0;position:relative;overflow:hidden}
+.tape .lbl{font-size:13px;opacity:.75}
+.tape .big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 8px}
+.tape .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dashed rgba(255,255,255,.35);padding-top:10px}
+.tape .cols div{font-size:12px;opacity:.8}
+.tape .cols b{display:block;font-size:17px;opacity:1}
+.tape::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(-45deg,var(--accent) 0 8px,transparent 8px 16px);opacity:.7}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.pill.est{background:var(--plan-soft);color:var(--plan)}
+.pill.calc{background:var(--accent-soft);color:var(--accent)}
+.pill.act{background:#d9f2e8;color:#12795a}
+.pill.rep{background:var(--line);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.act{background:#12382c;color:#52d1a5}}
+.alert{background:var(--plan-soft);color:var(--ink);border-inline-start:5px solid var(--plan);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.alert.err{background:var(--warn-soft);border-color:var(--warn)}
+.shift{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0;overflow:hidden;width:100%;text-align:start}
+.shift .bar{width:8px}
+.shift .mid{padding:10px 0}
+.shift .end{padding:10px 12px;text-align:end}
+.shift.plan{border-style:dashed;background:transparent}
+.shift .t{font-weight:700}
+.nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:25}
+.nav .in{display:flex;max-width:640px;width:100%}
+.nav button{flex:1;background:none;border:0;padding:8px 2px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
+.nav button span.i{font-size:20px;line-height:1}
+.nav button[aria-current="page"]{color:var(--accent);font-weight:700;background:var(--accent-soft)}
+.fab{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:4px solid var(--bg);font-size:32px;line-height:1;z-index:26;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;padding:7px;border-radius:8px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;text-align:start;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:800;border-bottom:0}
+.wrap{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .h{font-size:12px;color:var(--muted);padding:4px 0}
+.cal button{aspect-ratio:1/1;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:14px}
+.cal button.out{opacity:.4}
+.cal button.today{border-color:var(--accent);border-width:2px}
+.cal button.sel{background:var(--accent);color:var(--accent-ink)}
+.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:8px}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.dots i.pl{background:transparent!important;border:2px solid currentColor;width:8px;height:8px}
+.field{display:block;margin:10px 0}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.modalbg{position:fixed;inset:0;background:rgba(10,20,28,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.modal h2{margin:0 0 4px;font-size:19px}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0}
+.chk input{width:20px;height:20px}
+.brk{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;align-items:center;margin:6px 0}
+.brk input[type=time]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+details summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details p{margin:6px 0 2px;font-size:13px;color:var(--muted)}
+.bars .b{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.bars .b i{display:block;height:14px;background:var(--accent);border-radius:3px;min-width:2px}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+textarea.out{width:100%;min-height:200px;direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+@media (prefers-reduced-motion:no-preference){.modal{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.5}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalroot"></div>
+
+<script>
+/* ---------- helpers ---------- */
+var PAL=['#1f5fd6','#12795a','#b26a00','#a23bb5','#c2395b','#00838f'];
+var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+var MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+var RULES_VERSION='כללי דוגמה v1';
+var $=function(s){return document.querySelector(s)};
+function pad(n){return String(n).padStart(2,'0')}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dts(d){return ds(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function pd(s){return new Date(s.length<=10?s+'T00:00':s)}
+function addDays(s,n){var d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ds(d)}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function r2(n){return Math.round((n+Number.EPSILON)*100)/100}
+function money(n){return '<span class="num">'+r2(n).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₪</span>'}
+function moneyT(n){return r2(n).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₪'}
+function hm(min){var m=Math.round(min);return '<span class="num">'+Math.floor(m/60)+':'+pad(m%60)+'</span>'}
+function hmT(min){var m=Math.round(min);return Math.floor(m/60)+':'+pad(m%60)}
+function dmy(s){var p=s.slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function dm(s){var p=s.slice(0,10).split('-');return p[2]+'/'+p[1]}
+function num(v){var x=parseFloat(v);return isFinite(x)?x:0}
+function numOrNull(v){if(v===''||v==null)return null;var x=parseFloat(v);return isFinite(x)?x:null}
+
+/* ---------- state ---------- */
+var KEY='shachar:v1';
+var S={workplaces:[],shifts:[],closed:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.workplaces)S=p;if(!S.closed)S.closed={}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var now0=new Date();
+var UI={page:'home',view:'list',filter:'all',y:now0.getFullYear(),m:now0.getMonth(),selDay:null,modal:null,warn:null,draft:null};
+
+function wpById(id){return S.workplaces.find(function(w){return w.id===id})}
+function activeWps(){return S.workplaces.filter(function(w){return !w.archived})}
+function defaultRules(){return {daily:8,ot1h:2,ot1:125,ot2:150,rest:150,night:100}}
+function newWp(o){
+  return Object.assign({id:uid(),name:'',color:PAL[S.workplaces.length%PAL.length],pstart:1,wages:[{from:'2000-01-01',rate:0}],rules:defaultRules(),
+    travel:0,breakPolicy:'unpaid',net:{tax:null,ss:null,pension:null},netMode:'auto',points:2.25,main:true,pensionOn:true,pensionRate:6,archived:false,startDate:ds(new Date())},o||{});
+}
+function wageAt(wp,day){
+  var h=wp.wages.slice().sort(function(a,b){return a.from<b.from?1:-1});
+  for(var i=0;i<h.length;i++)if(h[i].from<=day)return h[i].rate;
+  return h.length?h[h.length-1].rate:0;
+}
+
+/* ---------- calculation engine ---------- */
+function resolveBreak(startStr,hhmm){
+  var st=pd(startStr);var p=hhmm.split(':');
+  var d=new Date(st.getFullYear(),st.getMonth(),st.getDate(),+p[0],+p[1]);
+  if(d<st)d.setDate(d.getDate()+1);
+  return d;
+}
+function breakRanges(s){
+  return (s.breaks||[]).map(function(b){
+    var a=resolveBreak(s.start,b.s);var z=resolveBreak(s.start,b.e);
+    if(z<=a)z.setDate(z.getDate()+1);
+    return {a:a,z:z,paid:!!b.paid,min:(z-a)/60000};
+  });
+}
+function shiftMinutes(s){
+  if(!s.end)return {total:0,unpaid:0,paid:0};
+  var total=(pd(s.end)-pd(s.start))/60000;
+  var un=0;breakRanges(s).forEach(function(b){if(!b.paid)un+=b.min});
+  return {total:total,unpaid:un,paid:Math.max(0,total-un)};
+}
+function isRestDay(s){
+  return pd(s.start.slice(0,10)).getDay()===6||s.tag==='holiday';
+}
+/* computeAll: per workplace, per day accumulation; returns map id -> result */
+function calcAll(){
+  var out={};
+  S.workplaces.forEach(function(wp){
+    var list=S.shifts.filter(function(s){return s.wp===wp.id&&s.end}).sort(function(a,b){return a.start<b.start?-1:1});
+    var acc={};
+    list.forEach(function(s){
+      var day=s.start.slice(0,10);
+      var mins=shiftMinutes(s).paid;var h=mins/60;
+      var rate=(s.customRate!=null&&s.customRate!=='')?num(s.customRate):wageAt(wp,day);
+      var custom=(s.customRate!=null&&s.customRate!=='');
+      var R=wp.rules;var lines=[];
+      var before=acc[day]||0;
+      function line(label,hrs,pct,why){if(hrs<=0.00001)return;lines.push({label:label,h:hrs,pct:pct,rate:rate,amt:r2(hrs*rate*pct/100),why:why,ot:label.indexOf('נוספות')>=0})}
+      if(isRestDay(s)){
+        line('שעות שבת/חג',h,R.rest,'המשמרת חלה ביום שבת או סומנה כחג. מופעל תעריף מנוחה '+R.rest+'%. שעות אלה אינן נספרות שוב כשעות נוספות, והתעריפים אינם מצטברים.');
+      }else{
+        var nightPct=(s.tag==='night'&&R.night>100)?R.night:100;
+        var a=before,b=before+h;
+        function seg(lo,hi){return Math.max(0,Math.min(b,hi)-Math.max(a,lo))}
+        var reg=seg(0,R.daily),o1=seg(R.daily,R.daily+R.ot1h),o2=seg(R.daily+R.ot1h,1e9);
+        line(nightPct>100?'שעות רגילות (לילה)':'שעות רגילות',reg,nightPct,'עד '+R.daily+' שעות ביום, לפי צבירה יומית.'+(nightPct>100?' בשעות לילה מופעל תעריף לילה '+nightPct+' אחוז, והוא אינו מצטבר עם תוספת אחרת.':''));
+        line('שעות נוספות '+R.ot1+'%',o1,R.ot1,'השעות '+(R.daily)+'–'+(R.daily+R.ot1h)+' ביום (צבירה יומית כוללת משמרות קודמות באותו יום).');
+        line('שעות נוספות '+R.ot2+'%',o2,R.ot2,'שעות מעבר ל־'+(R.daily+R.ot1h)+' ביום.');
+        acc[day]=before+h;
+      }
+      var wages=lines.reduce(function(t,l){return t+l.amt},0);
+      var bonus=num(s.bonus),tipsAll=num(s.tips),tips=s.tipsPaid?0:tipsAll,travel=num(s.travel);
+      out[s.id]={lines:lines,wages:r2(wages),bonus:bonus,tips:tips,tipsPaid:s.tipsPaid?tipsAll:0,travel:travel,
+        gross:r2(wages+bonus+tips),total:r2(wages+bonus+tips+travel),hours:h,rate:rate,custom:custom};
+    });
+  });
+  return out;
+}
+
+/* ---------- periods ---------- */
+function curWps(){return UI.filter==='all'?activeWps():[wpById(UI.filter)].filter(Boolean)}
+function pStart(){var w=UI.filter==='all'?null:wpById(UI.filter);return w?w.pstart:1}
+function period(){
+  var sd=pStart();
+  var st=new Date(UI.y,UI.m,sd),en=new Date(UI.y,UI.m+1,sd-1);
+  var label=sd===1?MONTHS[UI.m]+' '+UI.y:dm(ds(st))+' – '+dmy(ds(en));
+  return {start:ds(st),end:ds(en),label:label,key:UI.y+'-'+pad(UI.m+1)};
+}
+function resetPeriod(){
+  var t=new Date();var sd=pStart();var y=t.getFullYear(),m=t.getMonth();
+  if(t.getDate()<sd){m--;if(m<0){m=11;y--}}
+  UI.y=y;UI.m=m;
+}
+function shiftPeriod(n){UI.m+=n;while(UI.m<0){UI.m+=12;UI.y--}while(UI.m>11){UI.m-=12;UI.y++}}
+function inPeriod(s,P,ids){var d=s.start.slice(0,10);return d>=P.start&&d<=P.end&&ids.indexOf(s.wp)>=0}
+
+function summarize(P){
+  var C=calcAll();var ids=curWps().map(function(w){return w.id});
+  var list=S.shifts.filter(function(s){return inPeriod(s,P,ids)});
+  var nowS=dts(new Date());
+  var R={done:{h:0,gross:0,travel:0,days:{},n:0},plan:{h:0,gross:0,travel:0,n:0},cats:{},wages:0,bonus:0,tips:0,tipsPaid:0,penBase:0,list:list,C:C};
+  list.forEach(function(s){
+    var c=C[s.id];if(!c)return;
+    var isDone=s.status!=='planned'&&s.start<=nowS;
+    var T=isDone?R.done:R.plan;T.h+=c.hours;T.gross+=c.gross;T.travel+=c.travel;T.n++;
+    if(isDone){R.done.days[s.start.slice(0,10)]=1;
+      c.lines.forEach(function(l){var k=l.label;if(!R.cats[k])R.cats[k]={h:0,amt:0,pct:l.pct};R.cats[k].h+=l.h;R.cats[k].amt+=l.amt});
+      R.wages+=c.wages;R.bonus+=c.bonus;R.tips+=c.tips;R.tipsPaid+=c.tipsPaid;
+      c.lines.forEach(function(l){if(!l.ot)R.penBase+=l.amt})}
+  });
+  return R;
+}
+/* כללי מס ושכר לשנת 2026, בחישוב חודשי. מקורות: לוח הניכויים החודשי של רשות המסים 2026 (מדרגות לאחר ריווח המדרגות בחוק ההתייעלות הכלכלית, תקף מ־1.1.2026, ערך נקודת זיכוי),
+   המוסד לביטוח לאומי (חוזר מעסיקים 1522, שיעורי עובד שכיר), וצו ההרחבה לפנסיית חובה (6% עובד, תקרה: השכר הממוצע במשק). */
+var TAX={ver:'כללי מס ושכר 2026',year:2026,
+  brackets:[[7010,10],[10060,14],[19000,20],[25100,31],[46690,35],[60130,47],[Infinity,50]],
+  point:242,defaultPoints:2.25,ssLowCap:7703,ssHighCap:51910,ssLow:4.27,ssHigh:12.17,avgWage:13769,penRate:6};
+function taxCalc(m,points){
+  var prev=0,raw=0,rows=[];
+  for(var i=0;i<TAX.brackets.length&&m>prev;i++){
+    var cap=TAX.brackets[i][0],r=TAX.brackets[i][1];
+    var top=Math.min(m,cap);var amt=r2((top-prev)*r/100);
+    rows.push({from:prev,to:top,rate:r,amt:amt});raw+=(top-prev)*r/100;prev=cap;
+  }
+  raw=r2(raw);var credit=r2(points*TAX.point);var used=Math.min(raw,credit);
+  return {rows:rows,raw:raw,credit:credit,used:used,tax:r2(raw-used)};
+}
+function netEstimate(S0,wp){
+  var gross=S0.done.gross;
+  if(!wp)return {ok:false,why:'הערכת נטו מוצגת עבור מקום עבודה אחד בכל פעם. סיכום נטו מאוחד אינו נתמך כשיש כמה מעסיקים, כי המס מחושב על סך ההכנסות.',missing:[]};
+  var mode=wp.netMode||((wp.net&&wp.net.tax!=null)?'manual':'auto');
+  if(mode==='manual'){
+    var n=wp.net;var miss=[];
+    if(n.tax==null)miss.push('שיעור מס הכנסה אפקטיבי');
+    if(n.ss==null)miss.push('שיעור ביטוח לאומי ובריאות');
+    if(n.pension==null)miss.push('שיעור הפרשת עובד לפנסיה');
+    if(miss.length)return {ok:false,missing:miss,why:'חסרים נתונים להערכת נטו.'};
+    var tax=r2(gross*n.tax/100),ss=r2(gross*n.ss/100),pen=r2(gross*n.pension/100);
+    return {ok:true,mode:'manual',tax:tax,ss:ss,pen:pen,net:r2(gross-tax-ss-pen),missing:[],assume:['שיעורים אפקטיביים שהוזנו ידנית, ללא מדרגות ונקודות זיכוי']};
+  }
+  var pts=wp.main===false?0:(wp.points==null?TAX.defaultPoints:wp.points);
+  var tc=taxCalc(gross,pts);
+  var lowPart=Math.min(gross,TAX.ssLowCap),highPart=Math.max(0,Math.min(gross,TAX.ssHighCap)-TAX.ssLowCap);
+  var ssLow=r2(lowPart*TAX.ssLow/100),ssHigh=r2(highPart*TAX.ssHigh/100);
+  var penOn=wp.pensionOn!==false;var penRate=wp.pensionRate==null?TAX.penRate:wp.pensionRate;
+  var penBase=Math.min(S0.penBase||0,TAX.avgWage);var pen=penOn?r2(penBase*penRate/100):0;
+  var assume=[];
+  assume.push(pts>0?('נקודות זיכוי: '+pts+(wp.points==null||wp.points===TAX.defaultPoints?' (ברירת מחדל לגבר תושב ישראל)':'')):'מעסיק נוסף: ללא נקודות זיכוי');
+  assume.push('ההכנסה בתקופה מחושבת כהכנסה חודשית, כמו בניכוי במקור');
+  assume.push(penOn?('פנסיה '+penRate+'% מהשכר הרגיל, בלי שעות נוספות, עד תקרה של '+TAX.avgWage.toLocaleString('he-IL')+' ₪'):'ללא הפרשת עובד לפנסיה');
+  assume.push('ללא תיאום מס, הכנסות ממקורות אחרים, זיכוי על הפקדה לפנסיה, הטבות יישוב או נתוני מצטבר');
+  if(UI.y!==TAX.year)assume.push('התקופה אינה בשנת '+TAX.year+', ומופעלים כללי '+TAX.year);
+  return {ok:true,mode:'auto',tax:tc.tax,ss:r2(ssLow+ssHigh),pen:pen,net:r2(gross-tc.tax-ssLow-ssHigh-pen),missing:[],
+    rows:tc.rows,raw:tc.raw,credit:tc.credit,used:tc.used,points:pts,ssLow:ssLow,ssHigh:ssHigh,lowPart:lowPart,highPart:highPart,penBase:penBase,penOn:penOn,penRate:penRate,assume:assume};
+}
+function netBody(ne,D){
+  var h='<div style="font-size:26px;font-weight:800">'+money(ne.net)+'</div>'+
+   '<div class="muted">ברוטו '+money(D.gross)+' − מס הכנסה '+money(ne.tax)+' − ביטוח לאומי ובריאות '+money(ne.ss)+' − פנסיה (עובד) '+money(ne.pen)+'</div>'+
+   (D.travel?'<div class="muted">בנוסף: החזר נסיעות '+money(D.travel)+' (מחוץ לבסיס המס)</div>':'');
+  if(ne.rows){
+    h+='<details><summary><b>פירוט החישוב</b><span class="muted">הצגה</span></summary><div class="wrap"><table><tbody>';
+    ne.rows.forEach(function(r){h+='<tr><td>מס הכנסה '+r.rate+'% על <span class="num">'+Math.round(r.from).toLocaleString('he-IL')+'–'+Math.round(r.to).toLocaleString('he-IL')+'</span></td><td class="n">'+money(r.amt)+'</td></tr>'});
+    h+='<tr><td>מס לפני זיכוי</td><td class="n">'+money(ne.raw)+'</td></tr>'+
+       '<tr><td>זיכוי: '+ne.points+' נקודות × '+TAX.point+' ₪</td><td class="n">−'+money(ne.used)+'</td></tr>'+
+       '<tr><td><b>מס הכנסה</b></td><td class="n"><b>'+money(ne.tax)+'</b></td></tr>'+
+       '<tr><td>ביטוח לאומי ובריאות '+TAX.ssLow+'% עד '+TAX.ssLowCap.toLocaleString('he-IL')+' ₪</td><td class="n">'+money(ne.ssLow)+'</td></tr>'+
+       (ne.highPart>0?'<tr><td>ביטוח לאומי ובריאות '+TAX.ssHigh+'% על היתרה</td><td class="n">'+money(ne.ssHigh)+'</td></tr>':'')+
+       '<tr><td>פנסיה '+(ne.penOn?ne.penRate+'% מ־'+moneyT(ne.penBase):'')+'</td><td class="n">'+money(ne.pen)+'</td></tr></tbody></table></div>'+
+       '<p class="muted">מקורות: לוח הניכויים החודשי של רשות המסים 2026, המוסד לביטוח לאומי (שיעורי עובד שכיר 2026) וצו ההרחבה לפנסיית חובה.</p></details>';
+  }
+  h+='<div class="muted" style="margin-top:6px">הנחות: '+ne.assume.join('; ')+'. '+(ne.mode==='auto'?TAX.ver+', ':'')+'חושב ב־'+dmy(ds(new Date()))+'.</div>';
+  return h;
+}
+
+/* ---------- rendering ---------- */
+function wpFilterSel(){
+  var o='<option value="all"'+(UI.filter==='all'?' selected':'')+'>כל מקומות העבודה</option>';
+  activeWps().forEach(function(w){o+='<option value="'+w.id+'"'+(UI.filter===w.id?' selected':'')+'>'+esc(w.name)+'</option>'});
+  return '<select class="sel" data-ch="filter" aria-label="סינון לפי מקום עבודה">'+o+'</select>';
+}
+function periodBar(P){
+  return '<div class="period"><button data-a="next" aria-label="התקופה הבאה">‹</button><b>'+esc(P.label)+'</b><button data-a="prev" aria-label="התקופה הקודמת">›</button></div>';
+}
+function header(title){return '<header class="top"><h1>'+title+'</h1>'+(activeWps().length>1?wpFilterSel():'')+'</header>'}
+function navBar(){
+  var items=[['home','🏠','בית'],['shifts','🗓️','משמרות'],['reports','📄','דוחות'],['settings','⚙️','הגדרות']];
+  return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(i){
+    return '<button data-a="nav" data-p="'+i[0]+'"'+(UI.page===i[0]?' aria-current="page"':'')+'><span class="i" aria-hidden="true">'+i[1]+'</span>'+i[2]+'</button>'}).join('')+'</div></nav>';
+}
+function render(){
+  var app=$('#app');
+  if(!activeWps().length&&!S.workplaces.length){app.innerHTML=onboarding();return}
+  if(UI.filter!=='all'&&!wpById(UI.filter))UI.filter='all';
+  var body='';
+  if(UI.page==='home')body=pageHome();
+  else if(UI.page==='shifts')body=pageShifts();
+  else if(UI.page==='reports')body=pageReports();
+  else body=pageSettings();
+  app.innerHTML=body+(activeWps().length?'<button class="fab" data-a="addShift" aria-label="הוספת משמרת">+</button>':'')+navBar();
+}
+
+function onboarding(){
+  return '<header class="top"><h1>ברוכים הבאים לשעות ושכר</h1></header>'+
+  '<div class="card"><p>מעקב אחר שעות עבודה, פירוט ברוטו והערכת נטו. מתחילים ביצירת מקום עבודה ראשון. אפשר לדלג על פרטי הנטו ולהשלים אותם אחר כך.</p>'+
+  '<label class="field"><span>שם מקום העבודה</span><input id="o-name" placeholder="למשל: מסעדת הנמל"></label>'+
+  '<div class="grid2"><label class="field"><span>שכר לשעה (₪)</span><input id="o-rate" type="number" inputmode="decimal" step="0.01" placeholder="50"></label>'+
+  '<label class="field"><span>תחילת תקופת שכר (יום בחודש)</span><select id="o-ps"><option value="1">1 – חודש קלנדרי</option><option value="15">15 – עד ה־14 בחודש הבא</option><option value="10">10</option><option value="20">20</option></select></label></div>'+
+  '<button class="btn pri block" data-a="onboard">יצירה והתחלה</button>'+
+  '<p class="muted" style="margin-top:12px">רוצים רק להתרשם? <button class="btn sm" data-a="sample">טעינת נתוני דוגמה</button></p></div>'+
+  '<div class="card"><button class="btn block" data-a="calc">מחשבון שכר מהיר (בלי להירשם)</button></div>';
+}
+
+function pageHome(){
+  var P=period();var S0=summarize(P);var wps=curWps();
+  var single=UI.filter==='all'?(wps.length===1?wps[0]:null):wps[0];
+  var h='';
+  h+=header('בית')+periodBar(P);
+  var act=S.shifts.find(function(s){return s.status==='active'});
+  if(act){
+    var w=wpById(act.wp);var el=Math.max(0,(new Date()-pd(act.start))/60000);
+    h+='<div class="card" style="border-color:var(--accent)"><div class="row"><div class="sp"><b>משמרת פעילה</b><div class="muted">'+esc(w?w.name:'')+' · התחילה ב־'+act.start.slice(11,16)+' · עברו '+hm(el)+'</div></div>'+
+       '<button class="btn pri" data-a="stopTimer" data-id="'+act.id+'">סיום משמרת</button></div></div>';
+  }else if(activeWps().length){
+    h+='<div class="card"><div class="row"><div class="sp"><b>מתחילים לעבוד?</b><div class="muted">הטיימר מתעד כניסה ויציאה בזמן אמת.</div></div><button class="btn pri" data-a="startTimer">התחלת משמרת</button></div></div>';
+  }
+  var D=S0.done;
+  h+='<div class="tape"><div class="lbl">ברוטו שנצבר מעבודה שבוצעה · <span class="pill calc" style="background:rgba(255,255,255,.18);color:inherit">מחושב</span></div>'+
+     '<div class="big">'+money(D.gross)+'</div>'+
+     '<div class="cols"><div>שעות<b>'+hm(D.h*60)+'</b></div><div>ימי עבודה<b class="num">'+Object.keys(D.days).length+'</b></div><div>משמרות<b class="num">'+D.n+'</b></div></div></div>';
+  if(S0.plan.n){
+    h+='<div class="card" style="border-color:var(--plan);border-style:dashed"><div class="row"><div class="sp"><b>תחזית כולל משמרות עתידיות</b><div class="muted"><span class="num">'+S0.plan.n+'</span> משמרות מתוכננות · '+hm(S0.plan.h*60)+' שעות</div></div><div><span class="pill est">תחזית</span><div><b>'+money(D.gross+S0.plan.gross)+'</b></div></div></div></div>';
+  }
+  /* net */
+  h+='<div class="card"><div class="row"><h2 class="sp">הערכת נטו</h2><span class="pill est">הערכה</span></div>';
+  var ne=netEstimate(S0,single);
+  if(ne.ok){
+    h+=netBody(ne,D);
+  }else{
+    h+='<div class="alert">'+esc(ne.why)+(ne.missing.length?'<br>חסר: '+ne.missing.map(esc).join(', ')+'.':'')+'</div>'+
+    (single?'<button class="btn" data-a="wpEdit" data-id="'+single.id+'">השלמת נתוני נטו</button>':'');
+  }
+  h+='</div>';
+  /* missing data */
+  var gaps=[];
+  S.shifts.forEach(function(s){if(s.status==='active')return});
+  var pendingConfirm=S0.list.filter(function(s){return s.status==='planned'&&s.start<=dts(new Date())});
+  if(pendingConfirm.length)gaps.push('יש '+pendingConfirm.length+' משמרות מתוכננות שהזמן שלהן עבר. אשרו אותן כבוצעו או מחקו.');
+  activeWps().forEach(function(w){if(!w.wages.some(function(x){return x.rate>0}))gaps.push('לא הוגדר שכר בסיס במקום העבודה '+w.name+'.')});
+  if(gaps.length)h+='<div class="alert err"><b>חוסרים לטיפול</b><br>'+gaps.map(esc).join('<br>')+'</div>';
+  /* recent */
+  var recent=S0.list.slice().sort(function(a,b){return a.start<b.start?1:-1}).slice(0,3);
+  h+='<div class="card"><div class="row"><h2 class="sp">משמרות אחרונות</h2><button class="btn sm" data-a="nav" data-p="shifts">לכל המשמרות</button></div>';
+  h+=recent.length?recent.map(function(s){return shiftRow(s,S0.C)}).join(''):'<div class="empty">אין משמרות בתקופה הזו.<br><button class="btn pri" data-a="addShift" style="margin-top:10px">הוספת משמרת</button></div>';
+  h+='</div>';
+  h+='<div class="card"><button class="btn block" data-a="calc">מחשבון שכר מהיר</button></div>';
+  return h;
+}
+
+function shiftRow(s,C){
+  var w=wpById(s.wp)||{name:'?',color:'#888'};var c=C[s.id];
+  var plan=s.status==='planned'&&s.start>dts(new Date());
+  var m=shiftMinutes(s);
+  var tag=s.tag==='night'?' · לילה':s.tag==='holiday'?' · חג':'';
+  return '<button class="shift'+(plan?' plan':'')+'" data-a="openShift" data-id="'+s.id+'"><span class="bar" style="background:'+w.color+'"></span>'+
+   '<span class="mid"><span class="t">'+DAYS[pd(s.start.slice(0,10)).getDay()]+' '+dm(s.start)+'</span> <span class="muted">'+esc(w.name)+tag+'</span><br>'+
+   '<span class="muted"><span class="num">'+(s.end?s.start.slice(11,16)+'–'+s.end.slice(11,16):s.start.slice(11,16)+'–…')+'</span> · '+hm(m.paid)+(s.status==='planned'?' · <b style="color:var(--plan)">מתוכננת</b>':'')+(s.status==='active'?' · <b style="color:var(--accent)">פעילה</b>':'')+'</span></span>'+
+   '<span class="end"><b>'+(c?money(c.total):'')+'</b></span></button>';
+}
+
+function pageShifts(){
+  var P=period();var S0=summarize(P);var h=header('משמרות')+periodBar(P);
+  h+='<div class="seg" role="group" aria-label="תצוגה"><button data-a="view" data-v="list" aria-pressed="'+(UI.view==='list')+'">רשימה</button><button data-a="view" data-v="cal" aria-pressed="'+(UI.view==='cal')+'">לוח שנה</button></div>';
+  if(UI.view==='list'){
+    var l=S0.list.slice().sort(function(a,b){return a.start<b.start?1:-1});
+    h+=l.length?l.map(function(s){return shiftRow(s,S0.C)}).join(''):'<div class="empty">אין משמרות בתקופה זו.</div>';
+    h+='<div class="card"><div class="row"><b class="sp">סה״כ בתקופה</b><span>'+hm((S0.done.h+S0.plan.h)*60)+' · '+money(S0.done.gross+S0.plan.gross+S0.done.travel+S0.plan.travel)+'</span></div></div>';
+  }else{
+    h+=calendar(P,S0);
+  }
+  h+='<div class="card"><button class="btn block" data-a="tpl">יצירת משמרות קבועות (מתוכננות)</button><p class="muted">משמרת מתוכננת אינה נספרת בשכר שנצבר עד שמאשרים שבוצעה.</p></div>';
+  return h;
+}
+function calendar(P,S0){
+  var first=pd(P.start);var last=pd(P.end);
+  var cur=new Date(first);cur.setDate(cur.getDate()-cur.getDay());
+  var h='<div class="card"><div class="cal">'+DAYS.map(function(d){return '<div class="h">'+d.slice(0,3)+'</div>'}).join('');
+  var today=ds(new Date());
+  while(cur<=last||cur.getDay()!==0){
+    var k=ds(cur);var inr=k>=P.start&&k<=P.end;
+    var ss=S0.list.filter(function(s){return s.start.slice(0,10)===k});
+    var dots=ss.map(function(s){var w=wpById(s.wp);var pl=s.status==='planned'&&s.start>dts(new Date());return '<i class="'+(pl?'pl':'')+'" style="background:'+(w?w.color:'#888')+';color:'+(w?w.color:'#888')+'"></i>'}).join('');
+    h+='<button class="'+(inr?'':'out ')+(k===today?'today ':'')+(UI.selDay===k?'sel':'')+'" data-a="calDay" data-d="'+k+'" aria-label="'+dmy(k)+(ss.length?', '+ss.length+' משמרות':'')+'"><span class="num">'+cur.getDate()+'</span><span class="dots">'+dots+'</span></button>';
+    cur.setDate(cur.getDate()+1);
+    if(cur>last&&cur.getDay()===0)break;
+  }
+  h+='</div><p class="muted">עיגול מלא = בוצעה · עיגול ריק = מתוכננת. כל משמרת מציגה גם את שם מקום העבודה בפירוט.</p></div>';
+  if(UI.selDay){
+    var ds2=S0.list.filter(function(s){return s.start.slice(0,10)===UI.selDay});
+    h+='<div class="card"><div class="row"><h2 class="sp">'+DAYS[pd(UI.selDay).getDay()]+' '+dmy(UI.selDay)+'</h2><button class="btn sm pri" data-a="addShift" data-d="'+UI.selDay+'">הוספה ליום זה</button></div>'+
+       (ds2.length?ds2.map(function(s){return shiftRow(s,S0.C)}).join(''):'<div class="muted">אין משמרות ביום זה.</div>')+'</div>';
+  }
+  return h;
+}
+
+function pageReports(){
+  var P=period();var S0=summarize(P);var wps=curWps();
+  var single=UI.filter==='all'?(wps.length===1?wps[0]:null):wps[0];
+  var h=header('דוחות')+periodBar(P);
+  h+='<div class="card"><div class="row"><h2 class="sp">סיכום תקופה</h2><span class="pill calc">מחושב</span></div>';
+  var cats=Object.keys(S0.cats);
+  if(!cats.length&&!S0.wages)h+='<div class="empty">אין נתונים לתקופה זו.</div>';
+  else{
+    h+='<div class="wrap"><table><thead><tr><th>רכיב</th><th class="n">שעות</th><th class="n">סכום</th></tr></thead><tbody>';
+    cats.forEach(function(k){var c=S0.cats[k];h+='<tr><td>'+esc(k)+'</td><td class="n">'+hm(c.h*60)+'</td><td class="n">'+money(c.amt)+'</td></tr>'});
+    if(S0.bonus)h+='<tr><td>בונוסים</td><td class="n"></td><td class="n">'+money(S0.bonus)+'</td></tr>';
+    if(S0.tips)h+='<tr><td>טיפים (טרם התקבלו)</td><td class="n"></td><td class="n">'+money(S0.tips)+'</td></tr>';
+    h+='<tr><td><b>ברוטו</b></td><td class="n">'+hm(S0.done.h*60)+'</td><td class="n"><b>'+money(S0.done.gross)+'</b></td></tr>';
+    if(S0.done.travel)h+='<tr><td>החזר נסיעות</td><td></td><td class="n">'+money(S0.done.travel)+'</td></tr>';
+    if(S0.tipsPaid)h+='<tr><td class="muted">טיפים ששולמו ישירות (לא נכללו)</td><td></td><td class="n muted">'+money(S0.tipsPaid)+'</td></tr>';
+    h+='</tbody></table></div>';
+    var ne=netEstimate(S0,single);
+    h+='<p>הערכת נטו: '+(ne.ok?'<b>'+money(ne.net)+'</b> <span class="pill est">הערכה</span>':'<span class="muted">לא מוצגת. '+esc(ne.why)+(ne.missing.length?' חסר: '+ne.missing.map(esc).join(', ')+'.':'')+'</span>')+'</p>';
+    h+='<p class="muted">גרסת כללים: '+RULES_VERSION+' · חושב ב־'+dmy(ds(new Date()))+'</p>';
+  }
+  h+='</div>';
+  /* closing */
+  if(single){
+    var ck=single.id+'|'+P.key;var cl=S.closed[ck];
+    h+='<div class="card"><h2>סגירת תקופה</h2>';
+    if(cl){
+      var diff=r2(S0.done.gross-cl.gross);
+      h+='<p>התקופה נסגרה ב־'+dmy(cl.date)+' עם ברוטו '+money(cl.gross)+'.</p>'+(Math.abs(diff)>=0.01?'<div class="alert err">נתוני המקור שונו אחרי הסגירה. הפרש מול צילום המצב: '+money(diff)+'.</div><button class="btn" data-a="closePeriod">יצירת גרסה חדשה</button>':'<div class="muted">אין שינוי מאז הסגירה.</div>');
+    }else h+='<p class="muted">סגירה שומרת צילום מצב של החישוב, ושינויים עתידיים בנתונים יסומנו.</p><button class="btn" data-a="closePeriod">סגירת התקופה</button>';
+    h+='</div>';
+  }
+  /* compare */
+  h+='<div class="card"><h2>השוואה לתשלום בפועל</h2><p class="muted">הזינו את הנתונים מהתלוש. פער הוא ממצא לבדיקה ולא קביעה שהייתה טעות.</p>'+
+   '<div class="grid2"><label class="field"><span>שעות בתלוש</span><input id="c-h" type="number" step="0.01" inputmode="decimal" data-live="cmp"></label>'+
+   '<label class="field"><span>ברוטו בתלוש (₪)</span><input id="c-g" type="number" step="0.01" inputmode="decimal" data-live="cmp"></label>'+
+   '<label class="field"><span>נטו ששולם (₪)</span><input id="c-n" type="number" step="0.01" inputmode="decimal" data-live="cmp"></label></div>'+
+   '<div id="cmpOut" data-g="'+S0.done.gross+'" data-h="'+S0.done.h+'" data-n="'+(single&&netEstimate(S0,single).ok?netEstimate(S0,single).net:'')+'"></div></div>';
+  /* exports */
+  h+='<div class="card"><h2>ייצוא ושיתוף</h2><div class="row" style="flex-wrap:wrap"><button class="btn" data-a="csv">הצגת CSV להעתקה</button><button class="btn" data-a="mail">טיוטת דוא״ל</button><button class="btn" data-a="wa">שיתוף בוואטסאפ</button></div><p class="muted">לפני כל שליחה מוצגת תצוגה מקדימה, ושום דבר לא נשלח אוטומטית. הורדת קבצים ישירה אינה זמינה בדף המתארח, לכן הנתונים מוצגים להעתקה.</p></div>';
+  /* annual */
+  h+=annualChart();
+  return h;
+}
+function annualChart(){
+  var C=calcAll();var ids=curWps().map(function(w){return w.id});var tot=[];
+  for(var m=0;m<12;m++)tot.push(0);
+  S.shifts.forEach(function(s){
+    if(ids.indexOf(s.wp)<0||!C[s.id]||s.status==='planned'&&s.start>dts(new Date()))return;
+    var d=pd(s.start);if(d.getFullYear()!==UI.y)return;tot[d.getMonth()]+=C[s.id].gross;
+  });
+  var mx=Math.max.apply(null,tot.concat([1]));
+  var h='<div class="card"><h2>ברוטו לפי חודש, '+UI.y+'</h2><div class="bars">';
+  tot.forEach(function(v,i){h+='<div class="b"><span style="width:56px">'+MONTHS[i]+'</span><i style="width:'+Math.round(v/mx*100*0.55)+'%"></i><span class="num">'+(v?Math.round(v).toLocaleString('he-IL'):'–')+'</span></div>'});
+  return h+'</div></div>';
+}
+
+function pageSettings(){
+  var h=header('הגדרות');
+  h+='<div class="card"><div class="row"><h2 class="sp">מקומות עבודה</h2><button class="btn sm pri" data-a="wpNew">הוספה</button></div>';
+  S.workplaces.forEach(function(w){
+    h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:14px;height:14px;border-radius:50%;background:'+w.color+'"></span><div class="sp"><b>'+esc(w.name)+'</b>'+(w.archived?' <span class="pill rep">בארכיון</span>':'')+'<div class="muted">'+moneyT(wageAt(w,ds(new Date())))+' לשעה · תקופה מה־'+w.pstart+' בחודש</div></div><button class="btn sm" data-a="wpEdit" data-id="'+w.id+'">עריכה</button></div>';
+  });
+  if(!S.workplaces.length)h+='<div class="empty">אין מקומות עבודה.</div>';
+  h+='</div>';
+  h+='<div class="card"><h2>תצוגה</h2><div class="seg"><button data-a="theme" data-t="auto" aria-pressed="'+(!document.documentElement.dataset.theme)+'">אוטומטי</button><button data-a="theme" data-t="light" aria-pressed="'+(document.documentElement.dataset.theme==='light')+'">בהיר</button><button data-a="theme" data-t="dark" aria-pressed="'+(document.documentElement.dataset.theme==='dark')+'">כהה</button></div><p class="muted">שפה: עברית. אנגלית, ערבית ורוסית מתוכננות לגרסה הבאה.</p></div>';
+  h+='<div class="card"><h2>הסבר על החישוב</h2><p class="muted">כללי החישוב ('+RULES_VERSION+') הם ערכי ברירת מחדל לדוגמה, וניתנים לעריכה בכל מקום עבודה. יש לאמת אותם מול החוק, הסכם ההעסקה או הנחיות המעסיק. הנתונים מסווגים כ־<span class="pill rep">מדווח</span> <span class="pill calc">מחושב</span> <span class="pill est">הערכה</span> <span class="pill act">בפועל</span>.</p>'+
+   '<ul class="muted"><li>שעות נוספות נספרות לפי צבירה יומית. צבירה שבועית אינה נתמכת עדיין.</li><li>תעריפים אינם מצטברים: ביום שבת/חג או בשעות לילה מופעל התעריף שהוגדר, ללא כפל.</li><li>סכומים מעוגלים לאגורה בכל שורת חישוב.</li><li>זמני משמרות נשמרים לפי שעון המכשיר, כולל מעבר לשעון קיץ.</li></ul></div>';
+  h+='<div class="card"><h2>נתונים</h2><div class="row" style="flex-wrap:wrap"><button class="btn" data-a="backup">גיבוי (JSON)</button><button class="btn" data-a="restore">שחזור מגיבוי</button><button class="btn" data-a="sample">נתוני דוגמה</button><button class="btn danger" data-a="wipe">מחיקת כל הנתונים</button></div><p class="muted">הנתונים נשמרים בדפדפן שלך בלבד ואינם נשלחים לשום מקום.</p></div>';
+  return h;
+}
+
+/* ---------- modals ---------- */
+function showModal(html){UI.modal=html;$('#modalroot').innerHTML='<div class="modalbg" data-a="bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>'}
+function hideModal(){UI.modal=null;UI.draft=null;UI.warn=null;$('#modalroot').innerHTML=''}
+function ask(msg,yes){UI._yes=yes;showModal('<h2>אישור</h2><p>'+esc(msg)+'</p><div class="row"><button class="btn pri sp" data-a="yes">אישור</button><button class="btn sp" data-a="closeModal">ביטול</button></div>')}
+
+function shiftFormHtml(d,errs,warns){
+  var wps=activeWps();
+  var h='<h2>'+(d.id?'עריכת משמרת':'הוספת משמרת')+'</h2>';
+  if(errs&&errs.length)h+='<div class="alert err">'+errs.map(esc).join('<br>')+'</div>';
+  if(warns&&warns.length)h+='<div class="alert">'+warns.map(esc).join('<br>')+'<label class="chk"><input type="checkbox" id="f-ack"'+(d.ack?' checked':'')+'> אני מאשר/ת שהדיווח מכוון ורוצה לשמור</label></div>';
+  h+='<label class="field"><span>מקום עבודה</span><select id="f-wp">'+wps.map(function(w){return '<option value="'+w.id+'"'+(d.wp===w.id?' selected':'')+'>'+esc(w.name)+'</option>'}).join('')+'</select></label>';
+  h+='<div class="grid3"><label class="field"><span>תאריך</span><input type="date" id="f-date" value="'+d.date+'" data-live="shiftHint"></label>'+
+     '<label class="field"><span>התחלה</span><input type="time" id="f-st" value="'+d.st+'" data-live="shiftHint"></label>'+
+     '<label class="field"><span>סיום</span><input type="time" id="f-en" value="'+d.en+'" data-live="shiftHint"></label></div>';
+  h+='<div class="muted" id="shiftHint"></div>';
+  h+='<div style="margin:10px 0"><b>הפסקות</b>';
+  (d.breaks||[]).forEach(function(b,i){
+    h+='<div class="brk"><input type="time" class="b-s" value="'+b.s+'" aria-label="תחילת הפסקה"><input type="time" class="b-e" value="'+b.e+'" aria-label="סיום הפסקה"><label class="chk" style="margin:0"><input type="checkbox" class="b-p"'+(b.paid?' checked':'')+'>בתשלום</label><button class="btn sm" data-a="rmBreak" data-i="'+i+'" aria-label="הסרת הפסקה">✕</button></div>';
+  });
+  h+='<button class="btn sm" data-a="addBreak">+ הוספת הפסקה</button></div>';
+  h+='<div class="grid2"><label class="field"><span>סוג משמרת</span><select id="f-tag"><option value="regular"'+(d.tag==='regular'?' selected':'')+'>רגילה</option><option value="night"'+(d.tag==='night'?' selected':'')+'>לילה</option><option value="holiday"'+(d.tag==='holiday'?' selected':'')+'>חג / יום מנוחה</option></select></label>'+
+     '<label class="field"><span>תעריף מותאם לשעה (אופציונלי)</span><input id="f-rate" type="number" step="0.01" inputmode="decimal" value="'+esc(d.customRate==null?'':d.customRate)+'"></label>'+
+     '<label class="field"><span>בונוס (₪)</span><input id="f-bonus" type="number" step="0.01" inputmode="decimal" value="'+esc(d.bonus||'')+'"></label>'+
+     '<label class="field"><span>נסיעות (₪)</span><input id="f-trav" type="number" step="0.01" inputmode="decimal" value="'+esc(d.travel||'')+'"></label>'+
+     '<label class="field"><span>טיפים (₪)</span><input id="f-tips" type="number" step="0.01" inputmode="decimal" value="'+esc(d.tips||'')+'"></label>'+
+     '<label class="chk" style="align-self:end"><input type="checkbox" id="f-tp"'+(d.tipsPaid?' checked':'')+'> הטיפים שולמו לי ישירות</label></div>';
+  h+='<label class="field"><span>הערה</span><textarea id="f-note" rows="2">'+esc(d.note||'')+'</textarea></label>';
+  h+='<div class="row"><button class="btn pri sp" data-a="saveShift">שמירה</button><button class="btn sp" data-a="closeModal">ביטול</button></div>';
+  return h;
+}
+function readForm(){
+  var d=Object.assign({},UI.draft||{});
+  d.wp=$('#f-wp').value;d.date=$('#f-date').value;d.st=$('#f-st').value;d.en=$('#f-en').value;
+  d.tag=$('#f-tag').value;d.customRate=$('#f-rate').value;d.bonus=$('#f-bonus').value;d.travel=$('#f-trav').value;
+  d.tips=$('#f-tips').value;d.tipsPaid=$('#f-tp').checked;d.note=$('#f-note').value;
+  var ack=$('#f-ack');d.ack=ack?ack.checked:false;
+  d.breaks=[].map.call(document.querySelectorAll('.brk'),function(r){return {s:r.querySelector('.b-s').value,e:r.querySelector('.b-e').value,paid:r.querySelector('.b-p').checked}});
+  return d;
+}
+function updateHint(){
+  var el=$('#shiftHint');if(!el||!$('#f-date'))return;
+  var date=$('#f-date').value,st=$('#f-st').value,en=$('#f-en').value;
+  if(!date||!st||!en){el.textContent='';return}
+  var over=en<=st;var endDate=over?addDays(date,1):date;
+  var mins=((pd(endDate+'T'+en)-pd(date+'T'+st))/60000);
+  var extra=pd(date).getDay()===6?' · יום שבת: יחושב בתעריף מנוחה':'';
+  el.innerHTML=(over?'<b style="color:var(--plan)">המשמרת מסתיימת למחרת, ב־'+dmy(endDate)+'.</b> ':'')+'משך כולל: '+hmT(mins)+' שעות'+extra;
+}
+function openShiftForm(d){UI.draft=d;showModal(shiftFormHtml(d));updateHint()}
+function newDraft(date){
+  var w=UI.filter!=='all'?wpById(UI.filter):activeWps()[0];
+  return {wp:w.id,date:date||ds(new Date()),st:'08:00',en:'16:00',breaks:[],tag:'regular',customRate:'',bonus:'',travel:w.travel||'',tips:'',tipsPaid:false,note:''};
+}
+function validateShift(d){
+  var errs=[],warns=[];
+  if(!d.date||!d.st||!d.en){errs.push('יש להזין תאריך, שעת התחלה ושעת סיום.');return {errs:errs,warns:warns}}
+  var start=d.date+'T'+d.st;var endDate=d.en<=d.st?addDays(d.date,1):d.date;var end=endDate+'T'+d.en;
+  var dur=(pd(end)-pd(start))/60000;
+  if(dur<=0)errs.push('שעת הסיום חייבת להיות מאוחרת משעת ההתחלה.');
+  var rs=[],un=0,tot=0;
+  d.breaks.forEach(function(b,i){
+    if(!b.s||!b.e){errs.push('הפסקה '+(i+1)+': יש להזין התחלה וסיום.');return}
+    var a=resolveBreak(start,b.s),z=resolveBreak(start,b.e);if(z<=a)z.setDate(z.getDate()+1);
+    if(a<pd(start)||z>pd(end))errs.push('הפסקה '+(i+1)+' חורגת מגבולות המשמרת.');
+    rs.push([a,z]);tot+=(z-a)/60000;
+  });
+  rs.sort(function(x,y){return x[0]-y[0]});
+  for(var i=1;i<rs.length;i++)if(rs[i][0]<rs[i-1][1])errs.push('יש הפסקות החופפות זו לזו.');
+  if(tot>=dur&&dur>0)errs.push('סך ההפסקות אינו יכול להיות שווה למשך המשמרת או גדול ממנו.');
+  [d.bonus,d.travel,d.tips,d.customRate].forEach(function(v){if(v!==''&&v!=null&&(!isFinite(parseFloat(v))||parseFloat(v)<0))errs.push('סכומים חייבים להיות מספרים חיוביים.')});
+  if(!errs.length){
+    var s0=pd(start),e0=pd(end);
+    var ov=S.shifts.some(function(s){return s.id!==d.id&&s.end&&pd(s.start)<e0&&pd(s.end)>s0});
+    if(ov)warns.push('יש חפיפה עם משמרת אחרת.');
+    if(dur/60>16)warns.push('משמרת חריגה באורכה: '+hmT(dur)+' שעות.');
+  }
+  return {errs:Array.from(new Set(errs)),warns:warns,start:start,end:end};
+}
+
+function wpFormHtml(w,isNew){
+  var cur=wageAt(w,ds(new Date()));var R=w.rules;
+  var h='<h2>'+(isNew?'מקום עבודה חדש':'עריכת מקום עבודה')+'</h2>';
+  h+='<label class="field"><span>שם</span><input id="w-name" value="'+esc(w.name)+'"></label>';
+  h+='<div class="grid2"><label class="field"><span>שכר בסיס לשעה (₪)</span><input id="w-rate" type="number" step="0.01" inputmode="decimal" value="'+(cur||'')+'"></label>'+
+     '<label class="field"><span>תאריך תחולת השכר</span><input id="w-eff" type="date" value="'+(isNew?w.startDate:ds(new Date()))+'"></label></div>';
+  if(!isNew)h+='<p class="muted">שינוי שכר נשמר כתקופה חדשה ואינו משנה משמרות שקדמו לתאריך התחולה. היסטוריה: '+w.wages.filter(function(x){return x.rate>0}).sort(function(a,b){return a.from<b.from?1:-1}).map(function(x){return dmy(x.from)+': '+moneyT(x.rate)}).join(' · ')+'</p>';
+  h+='<div class="grid2"><label class="field"><span>תחילת תקופת שכר (יום בחודש)</span><select id="w-ps">'+[1,10,15,20,25].map(function(x){return '<option value="'+x+'"'+(w.pstart===x?' selected':'')+'>'+x+(x===1?' – חודש קלנדרי':'')+'</option>'}).join('')+'</select></label>'+
+     '<label class="field"><span>נסיעות למשמרת (₪)</span><input id="w-trav" type="number" step="0.01" inputmode="decimal" value="'+(w.travel||'')+'"></label></div>';
+  h+='<label class="field"><span>צבע</span><select id="w-col">'+PAL.map(function(c,i){return '<option value="'+c+'"'+(w.color===c?' selected':'')+'>'+['כחול','ירוק','כתום','סגול','אדום','טורקיז'][i]+'</option>'}).join('')+'</select></label>';
+  h+='<div class="card"><h2>כללי שעות ותוספות</h2><p class="muted">ערכי דוגמה בלבד. יש לוודא מול ההסכם והחוק החלים עליך.</p><div class="grid3">'+
+     '<label class="field"><span>שעות רגילות ביום</span><input id="r-daily" type="number" step="0.25" value="'+R.daily+'"></label>'+
+     '<label class="field"><span>שעות בתוספת ראשונה</span><input id="r-ot1h" type="number" step="0.25" value="'+R.ot1h+'"></label>'+
+     '<label class="field"><span>תוספת ראשונה %</span><input id="r-ot1" type="number" value="'+R.ot1+'"></label>'+
+     '<label class="field"><span>תוספת שנייה %</span><input id="r-ot2" type="number" value="'+R.ot2+'"></label>'+
+     '<label class="field"><span>שבת/חג %</span><input id="r-rest" type="number" value="'+R.rest+'"></label>'+
+     '<label class="field"><span>לילה %</span><input id="r-night" type="number" value="'+R.night+'"></label></div></div>';
+  var nm=w.netMode||((w.net&&w.net.tax!=null)?'manual':'auto');
+  h+='<div class="card"><h2>הערכת נטו</h2>'+
+     '<label class="field"><span>שיטת חישוב</span><select id="n-mode" data-live="netmode"><option value="auto"'+(nm==='auto'?' selected':'')+'>לפי נתוני רשות המסים והביטוח הלאומי ('+TAX.year+')</option><option value="manual"'+(nm==='manual'?' selected':'')+'>שיעורים אפקטיביים שאזין בעצמי</option></select></label>'+
+     '<div id="net-auto"'+(nm==='auto'?'':' hidden')+'>'+
+       '<p class="muted">מס הכנסה לפי מדרגות '+TAX.year+' (אחרי ריווח המדרגות) ופחות נקודות זיכוי, ביטוח לאומי ובריאות לפי שיעורי עובד שכיר, ופנסיית חובה של 6%. החישוב מניח הכנסה חודשית כמו בניכוי במקור.</p>'+
+       '<div class="grid2"><label class="field"><span>נקודות זיכוי</span><input id="n-pts" type="number" step="0.25" min="0" value="'+(w.points==null?TAX.defaultPoints:w.points)+'"></label>'+
+       '<label class="field"><span>הפרשת עובד לפנסיה %</span><input id="n-penr" type="number" step="0.1" min="0" value="'+(w.pensionRate==null?TAX.penRate:w.pensionRate)+'"></label></div>'+
+       '<p class="muted">תושב ישראל גבר: 2.25 נקודות. אישה: 2.75. נקודות נוספות (ילדים, תואר, שחרור משירות ועוד) לפי אישור תיאום המס שלך.</p>'+
+       '<label class="chk"><input type="checkbox" id="n-main"'+(w.main===false?'':' checked')+'> זה המעסיק העיקרי שלי (מקבל את נקודות הזיכוי)</label>'+
+       '<label class="chk"><input type="checkbox" id="n-peno"'+(w.pensionOn===false?'':' checked')+'> מופרשת פנסיה לעובד במקום העבודה הזה</label></div>'+
+     '<div id="net-man"'+(nm==='manual'?'':' hidden')+'><p class="muted">אחוזים מהברוטו. אפשר להזין 0. ללא כל שלושת השדות לא תוצג הערכת נטו.</p><div class="grid3">'+
+       '<label class="field"><span>מס הכנסה %</span><input id="n-tax" type="number" step="0.1" value="'+(w.net.tax==null?'':w.net.tax)+'"></label>'+
+       '<label class="field"><span>ב״ל ובריאות %</span><input id="n-ss" type="number" step="0.1" value="'+(w.net.ss==null?'':w.net.ss)+'"></label>'+
+       '<label class="field"><span>פנסיה (עובד) %</span><input id="n-pen" type="number" step="0.1" value="'+(w.net.pension==null?'':w.net.pension)+'"></label></div></div></div>';
+  h+='<div class="row"><button class="btn pri sp" data-a="wpSave" data-id="'+(isNew?'':w.id)+'">שמירה</button><button class="btn sp" data-a="closeModal">ביטול</button></div>';
+  if(!isNew)h+='<div class="row" style="margin-top:10px"><button class="btn sm sp" data-a="wpArch" data-id="'+w.id+'">'+(w.archived?'שחזור מהארכיון':'העברה לארכיון')+'</button><button class="btn sm danger sp" data-a="wpDel" data-id="'+w.id+'">מחיקה עם המשמרות</button></div>';
+  return h;
+}
+
+function openShiftDetail(id){
+  var s=S.shifts.find(function(x){return x.id===id});if(!s)return;
+  var C=calcAll();var c=C[id];var w=wpById(s.wp)||{name:'?'};var m=shiftMinutes(s);
+  var h='<h2>פירוט משמרת</h2><div class="muted">'+esc(w.name)+' · '+DAYS[pd(s.start.slice(0,10)).getDay()]+' '+dmy(s.start)+'</div>';
+  h+='<div class="card"><div class="row"><b class="sp">דיווח מקורי</b><span class="pill rep">מדווח</span></div>'+
+     '<div><span class="num">'+s.start.slice(11,16)+' – '+(s.end?s.end.slice(11,16):'…')+'</span>'+(s.end&&s.end.slice(0,10)!==s.start.slice(0,10)?' (מסתיימת ב־'+dmy(s.end)+')':'')+'</div>'+
+     (s.end?'<div class="muted">משך כולל '+hm(m.total)+' · הפסקות ללא תשלום '+hm(m.unpaid)+' · שעות בתשלום '+hm(m.paid)+'</div>':'')+
+     (s.breaks&&s.breaks.length?'<div class="muted">הפסקות: '+s.breaks.map(function(b){return b.s+'–'+b.e+(b.paid?' (בתשלום)':' (ללא תשלום)')}).join(', ')+'</div>':'')+
+     (s.note?'<div class="muted">הערה: '+esc(s.note)+'</div>':'')+'</div>';
+  if(c){
+    h+='<div class="card"><div class="row"><b class="sp">מקטעי חישוב</b><span class="pill calc">מחושב</span></div>';
+    c.lines.forEach(function(l){h+='<details><summary><span>'+esc(l.label)+' · <span class="num">'+(Math.round(l.h*100)/100)+'</span> ש׳ × '+moneyT(l.rate).replace(/ /,'&nbsp;')+' × <span class="num">'+l.pct+'%</span></span><b>'+money(l.amt)+'</b></summary><p>'+esc(l.why)+(c.custom?' התעריף הוא תעריף מותאם אישית שהוזן למשמרת ולא תעריף מערכת.':'')+'</p></details>'});
+    if(c.bonus)h+='<details><summary><span>בונוס</span><b>'+money(c.bonus)+'</b></summary><p>סכום שהוזן ידנית.</p></details>';
+    if(c.tips)h+='<details><summary><span>טיפים</span><b>'+money(c.tips)+'</b></summary><p>טיפים שטרם התקבלו, נכללים בברוטו.</p></details>';
+    if(c.tipsPaid)h+='<details><summary><span>טיפים ששולמו ישירות</span><b class="muted">'+money(c.tipsPaid)+'</b></summary><p>לא נכללים בסכום הצפוי, כדי לא להציגם פעם נוספת.</p></details>';
+    h+='<table><tfoot><tr><td>ברוטו</td><td class="n">'+money(c.gross)+'</td></tr>'+(c.travel?'<tr><td style="font-weight:500">החזר נסיעות</td><td class="n" style="font-weight:500">'+money(c.travel)+'</td></tr><tr><td>סה״כ כולל נסיעות</td><td class="n">'+money(c.total)+'</td></tr>':'')+'</tfoot></table><p class="muted">'+RULES_VERSION+'. עיגול לאגורה בכל שורה.</p></div>';
+  }
+  h+='<div class="row" style="flex-wrap:wrap">'+(s.status==='planned'?'<button class="btn pri" data-a="confirmShift" data-id="'+id+'">אישור כבוצעה</button>':'')+
+     '<button class="btn sp" data-a="editShift" data-id="'+id+'">עריכה</button><button class="btn" data-a="dupShift" data-id="'+id+'">שכפול</button><button class="btn danger" data-a="delShift" data-id="'+id+'">מחיקה</button><button class="btn" data-a="closeModal">סגירה</button></div>';
+  showModal(h);
+}
+
+function openCalc(){
+  var h='<h2>מחשבון שכר מהיר</h2><p class="muted">אינו שומר דבר. מציג ברוטו בלבד, כי אין די נתונים להערכת נטו.</p>'+
+  '<div class="grid2"><label class="field"><span>שכר לשעה (₪)</span><input id="q-rate" type="number" step="0.01" inputmode="decimal" data-live="calc"></label>'+
+  '<label class="field"><span>שעות רגילות</span><input id="q-reg" type="number" step="0.25" inputmode="decimal" data-live="calc"></label>'+
+  '<label class="field"><span>שעות 125%</span><input id="q-o1" type="number" step="0.25" inputmode="decimal" data-live="calc"></label>'+
+  '<label class="field"><span>שעות 150%</span><input id="q-o2" type="number" step="0.25" inputmode="decimal" data-live="calc"></label>'+
+  '<label class="field"><span>שעות שבת/חג 150%</span><input id="q-rest" type="number" step="0.25" inputmode="decimal" data-live="calc"></label>'+
+  '<label class="field"><span>תוספות (₪)</span><input id="q-add" type="number" step="0.01" inputmode="decimal" data-live="calc"></label>'+
+  '<label class="field"><span>ניכוי ידני (₪)</span><input id="q-ded" type="number" step="0.01" inputmode="decimal" data-live="calc"></label></div>'+
+  '<div class="card" id="calcOut"></div><button class="btn block" data-a="closeModal">סגירה</button>';
+  showModal(h);updateCalc();
+}
+function updateCalc(){
+  var el=$('#calcOut');if(!el||!$('#q-rate'))return;
+  var r=num($('#q-rate').value),a=num($('#q-reg').value),b=num($('#q-o1').value),c=num($('#q-o2').value),d=num($('#q-rest').value),add=num($('#q-add').value),ded=num($('#q-ded').value);
+  var rows=[['שעות רגילות',a,100],['שעות 125%',b,125],['שעות 150%',c,150],['שבת/חג',d,150]].filter(function(x){return x[1]>0});
+  var g=0,t='<table><tbody>';
+  rows.forEach(function(x){var amt=r2(x[1]*r*x[2]/100);g+=amt;t+='<tr><td>'+x[0]+'</td><td class="n">'+x[1]+' × '+moneyT(r)+'</td><td class="n">'+money(amt)+'</td></tr>'});
+  if(add){g+=add;t+='<tr><td>תוספות</td><td></td><td class="n">'+money(add)+'</td></tr>'}
+  t+='</tbody><tfoot><tr><td>ברוטו</td><td></td><td class="n">'+money(g)+'</td></tr>'+(ded?'<tr><td style="font-weight:500">ניכוי ידני</td><td></td><td class="n" style="font-weight:500">'+money(-ded)+'</td></tr><tr><td>לאחר ניכוי ידני</td><td></td><td class="n">'+money(g-ded)+'</td></tr>':'')+'</tfoot></table>';
+  el.innerHTML=t;
+}
+function updateCmp(){
+  var el=$('#cmpOut');if(!el)return;
+  var g=parseFloat(el.dataset.g),h=parseFloat(el.dataset.h),n=el.dataset.n===''?null:parseFloat(el.dataset.n);
+  var ch=numOrNull($('#c-h').value),cg=numOrNull($('#c-g').value),cn=numOrNull($('#c-n').value);
+  var rows=[];
+  function row(l,mine,theirs,unit){if(theirs==null)return;var df=r2(theirs-mine);
+    rows.push('<tr><td>'+l+'</td><td class="n">'+(unit==='h'?hm(mine*60):money(mine))+'</td><td class="n">'+(unit==='h'?hm(theirs*60):money(theirs))+'</td><td class="n">'+(Math.abs(df)<0.01?'<span class="pill act">תואם</span>':'<span class="pill est">'+(df>0?'+':'')+(unit==='h'?df.toFixed(2):moneyT(df))+'</span>')+'</td></tr>')}
+  row('שעות',h,ch,'h');row('ברוטו',g,cg,'m');if(n!=null)row('נטו',n,cn,'m');
+  el.innerHTML=rows.length?'<div class="wrap"><table><thead><tr><th></th><th class="n">חושב</th><th class="n">בתלוש</th><th class="n">פער</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p class="muted">פער הוא ממצא לבדיקה. סיבות אפשריות: הפסקות שנוכו בצורה שונה, תעריף או כלל שילוב אחר, שעות שלא דווחו, או תקופת שכר שונה.</p>':'';
+}
+
+function csvText(){
+  var P=period();var S0=summarize(P);var rows=[['תאריך','מקום עבודה','התחלה','סיום','שעות בתשלום','ברוטו','נסיעות','סטטוס']];
+  S0.list.sort(function(a,b){return a.start<b.start?-1:1}).forEach(function(s){var c=S0.C[s.id];var w=wpById(s.wp);
+    rows.push([s.start.slice(0,10),w?w.name:'',s.start.slice(11,16),s.end?s.end.slice(11,16):'',c?(Math.round(c.hours*100)/100):'',c?c.gross.toFixed(2):'',c?c.travel.toFixed(2):'',s.status])});
+  return '\uFEFF'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+}
+function summaryText(){
+  var P=period();var S0=summarize(P);
+  return 'דוח שכר אישי והערכה – '+P.label+'\nשעות: '+hmT(S0.done.h*60)+'\nברוטו (מחושב): '+moneyT(S0.done.gross)+'\nזהו דוח אישי והערכה בלבד ואינו תלוש שכר. '+RULES_VERSION;
+}
+function textModal(title,text,extra){
+  showModal('<h2>'+title+'</h2>'+(extra||'')+'<textarea class="out" id="outTxt" readonly>'+esc(text)+'</textarea><div class="row" style="margin-top:10px"><button class="btn pri sp" data-a="copy">העתקה</button><button class="btn sp" data-a="closeModal">סגירה</button></div>');
+}
+
+/* ---------- sample + templates ---------- */
+function loadSample(){
+  var w=newWp({name:'מסעדת הנמל',wages:[{from:'2000-01-01',rate:50}],travel:20,pstart:1});
+  S.workplaces=[w];S.shifts=[];S.closed={};
+  var t=new Date();var y=t.getFullYear(),m=t.getMonth();
+  var pat=[[1,'08:00','16:30'],[2,'10:00','19:30'],[4,'22:00','06:00'],[5,'08:00','18:00'],[8,'11:00','20:30'],[9,'08:00','16:00'],[11,'15:00','23:00'],[13,'08:00','12:00'],[15,'09:00','19:00'],[16,'08:00','16:30']];
+  pat.forEach(function(p){
+    var d=new Date(y,m,p[0]);if(d>t)return;var date=ds(d);var endDate=p[2]<=p[1]?addDays(date,1):date;
+    S.shifts.push({id:uid(),wp:w.id,start:date+'T'+p[1],end:endDate+'T'+p[2],breaks:[{s:p[1]==='22:00'?'01:00':'12:00',e:p[1]==='22:00'?'01:30':'12:30',paid:false}],
+      tag:p[1]==='22:00'?'night':'regular',bonus:p[0]===9?'40':'',tips:p[0]===5?'60':'',tipsPaid:false,travel:'20',note:'',status:'done',source:'manual'});
+  });
+  var nd=addDays(ds(t),2);
+  S.shifts.push({id:uid(),wp:w.id,start:nd+'T09:00',end:nd+'T17:00',breaks:[],tag:'regular',bonus:'',tips:'',tipsPaid:false,travel:'20',note:'משמרת קבועה',status:'planned',source:'template'});
+  save();UI.filter='all';resetPeriod();render();
+}
+
+/* ---------- actions ---------- */
+var A={
+  nav:function(d){UI.page=d.p;UI.selDay=null;render();window.scrollTo(0,0)},
+  view:function(d){UI.view=d.v;render()},
+  prev:function(){shiftPeriod(-1);render()},
+  next:function(){shiftPeriod(1);render()},
+  bg:function(d,el,e){if(e.target.classList.contains('modalbg'))hideModal()},
+  closeModal:function(){hideModal()},
+  yes:function(){var f=UI._yes;hideModal();if(f)f()},
+  theme:function(d){if(d.t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=d.t;render()},
+  onboard:function(){
+    var n=$('#o-name').value.trim();if(!n){$('#o-name').focus();return}
+    var w=newWp({name:n,wages:[{from:'2000-01-01',rate:num($('#o-rate').value)}],pstart:parseInt($('#o-ps').value)});
+    S.workplaces.push(w);save();resetPeriod();render();
+  },
+  sample:function(){if(S.workplaces.length){ask('נתוני הדוגמה יחליפו את כל הנתונים הקיימים. להמשיך?',loadSample)}else loadSample()},
+  calc:openCalc,
+  addShift:function(d){if(!activeWps().length)return;openShiftForm(newDraft(d&&d.d))},
+  editShift:function(d){
+    var s=S.shifts.find(function(x){return x.id===d.id});hideModal();
+    var endDate=s.end?s.end.slice(0,10):s.start.slice(0,10);
+    openShiftForm({id:s.id,wp:s.wp,date:s.start.slice(0,10),st:s.start.slice(11,16),en:s.end?s.end.slice(11,16):'',breaks:(s.breaks||[]).map(function(b){return Object.assign({},b)}),tag:s.tag,customRate:s.customRate==null?'':s.customRate,bonus:s.bonus||'',travel:s.travel||'',tips:s.tips||'',tipsPaid:s.tipsPaid,note:s.note||'',status:s.status});
+  },
+  dupShift:function(d){
+    var s=S.shifts.find(function(x){return x.id===d.id});hideModal();
+    var nd=newDraft(addDays(s.start.slice(0,10),1));
+    openShiftForm(Object.assign(nd,{wp:s.wp,st:s.start.slice(11,16),en:s.end.slice(11,16),breaks:(s.breaks||[]).map(function(b){return Object.assign({},b)}),tag:s.tag,bonus:s.bonus||'',travel:s.travel||'',tips:s.tips||'',tipsPaid:s.tipsPaid}));
+  },
+  addBreak:function(){var d=readForm();d.breaks.push({s:'12:00',e:'12:30',paid:false});UI.draft=d;showModal(shiftFormHtml(d,UI.warn&&UI.warn.errs,UI.warn&&UI.warn.warns));updateHint()},
+  rmBreak:function(x){var d=readForm();d.breaks.splice(+x.i,1);UI.draft=d;showModal(shiftFormHtml(d,UI.warn&&UI.warn.errs,UI.warn&&UI.warn.warns));updateHint()},
+  saveShift:function(){
+    var d=readForm();UI.draft=d;var v=validateShift(d);
+    if(v.errs.length||(v.warns.length&&!d.ack)){UI.warn=v;showModal(shiftFormHtml(d,v.errs,v.warns));updateHint();$('.modal').scrollTop=0;return}
+    var nowS=dts(new Date());
+    var rec={id:d.id||uid(),wp:d.wp,start:v.start,end:v.end,breaks:d.breaks,tag:d.tag,customRate:d.customRate===''?null:d.customRate,bonus:d.bonus,travel:d.travel,tips:d.tips,tipsPaid:d.tipsPaid,note:d.note,
+      status:v.start>nowS?'planned':(d.status==='planned'&&d.id?'planned':'done'),source:'manual'};
+    var i=S.shifts.findIndex(function(x){return x.id===rec.id});
+    if(i>=0)S.shifts[i]=Object.assign(S.shifts[i],rec);else S.shifts.push(rec);
+    save();hideModal();render();
+  },
+  openShift:function(d){openShiftDetail(d.id)},
+  delShift:function(d){ask('למחוק את המשמרת?',function(){S.shifts=S.shifts.filter(function(s){return s.id!==d.id});save();render()})},
+  confirmShift:function(d){var s=S.shifts.find(function(x){return x.id===d.id});s.status='done';save();hideModal();render()},
+  startTimer:function(){
+    var w=UI.filter!=='all'?wpById(UI.filter):activeWps()[0];
+    S.shifts.push({id:uid(),wp:w.id,start:dts(new Date()),end:null,breaks:[],tag:'regular',bonus:'',travel:w.travel||'',tips:'',tipsPaid:false,note:'',status:'active',source:'timer'});
+    save();render();
+  },
+  stopTimer:function(d){
+    var s=S.shifts.find(function(x){return x.id===d.id});var n=new Date();n.setSeconds(0,0);
+    if(dts(n)<=s.start){S.shifts=S.shifts.filter(function(x){return x.id!==s.id})}else{s.end=dts(n);s.status='done'}
+    save();render();
+  },
+  calDay:function(d){UI.selDay=UI.selDay===d.d?null:d.d;render()},
+  wpNew:function(){showModal(wpFormHtml(newWp({name:''}),true))},
+  wpEdit:function(d){hideModal();showModal(wpFormHtml(wpById(d.id),false))},
+  wpSave:function(d){
+    var name=$('#w-name').value.trim();if(!name){$('#w-name').focus();return}
+    var isNew=!d.id;var w=isNew?newWp({name:name}):wpById(d.id);
+    w.name=name;w.pstart=parseInt($('#w-ps').value);w.travel=num($('#w-trav').value);w.color=$('#w-col').value;
+    var rate=num($('#w-rate').value),eff=$('#w-eff').value||ds(new Date());
+    if(isNew)w.wages=[{from:'2000-01-01',rate:rate}];
+    else if(rate!==wageAt(w,ds(new Date()))||w.wages.length===0){w.wages=w.wages.filter(function(x){return x.from!==eff});w.wages.push({from:eff,rate:rate})}
+    w.rules={daily:num($('#r-daily').value)||8,ot1h:num($('#r-ot1h').value),ot1:num($('#r-ot1').value)||125,ot2:num($('#r-ot2').value)||150,rest:num($('#r-rest').value)||150,night:num($('#r-night').value)||100};
+    w.net={tax:numOrNull($('#n-tax').value),ss:numOrNull($('#n-ss').value),pension:numOrNull($('#n-pen').value)};
+    w.netMode=$('#n-mode').value;w.points=numOrNull($('#n-pts').value);if(w.points==null)w.points=TAX.defaultPoints;
+    w.pensionRate=numOrNull($('#n-penr').value);if(w.pensionRate==null)w.pensionRate=TAX.penRate;
+    w.main=$('#n-main').checked;w.pensionOn=$('#n-peno').checked;
+    if(isNew)S.workplaces.push(w);
+    save();hideModal();resetPeriod();render();
+  },
+  wpArch:function(d){var w=wpById(d.id);w.archived=!w.archived;save();hideModal();if(UI.filter===w.id)UI.filter='all';render()},
+  wpDel:function(d){ask('המחיקה תסיר גם את כל המשמרות של מקום העבודה. אפשר להעביר לארכיון במקום. למחוק?',function(){S.workplaces=S.workplaces.filter(function(w){return w.id!==d.id});S.shifts=S.shifts.filter(function(s){return s.wp!==d.id});save();render()})},
+  closePeriod:function(){
+    var P=period();var w=curWps();if(w.length!==1)return;var S0=summarize(P);
+    S.closed[w[0].id+'|'+P.key]={date:ds(new Date()),gross:S0.done.gross,rules:RULES_VERSION};save();render();
+  },
+  csv:function(){textModal('CSV להעתקה',csvText(),'<p class="muted">העתיקו והדביקו בגיליון אלקטרוני.</p>')},
+  mail:function(){textModal('תצוגה מקדימה: דוא״ל',summaryText(),'<p class="muted">נמען: לבחירתך בלבד. לא נשלח דבר מכאן.</p>')},
+  wa:function(){
+    var t=summaryText();
+    showModal('<h2>תצוגה מקדימה: וואטסאפ</h2><textarea class="out" style="direction:rtl;font-family:inherit;font-size:14px" readonly>'+esc(t)+'</textarea><p class="muted">הקישור ייפתח בוואטסאפ ויישלח רק אחרי שתבחרו נמען ותאשרו שם.</p><div class="row"><a class="btn pri sp" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">פתיחה בוואטסאפ</a><button class="btn sp" data-a="closeModal">ביטול</button></div>');
+  },
+  copy:function(){var t=$('#outTxt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(e2){}}},
+  backup:function(){textModal('גיבוי נתונים',JSON.stringify(S),'<p class="muted">שמרו את הטקסט במקום בטוח. הוא כולל פרטי שכר אישיים.</p>')},
+  restore:function(){showModal('<h2>שחזור מגיבוי</h2><textarea class="out" id="rtxt" placeholder="הדביקו כאן את טקסט הגיבוי"></textarea><div class="row" style="margin-top:10px"><button class="btn pri sp" data-a="doRestore">שחזור</button><button class="btn sp" data-a="closeModal">ביטול</button></div><div id="rerr" class="muted"></div>')},
+  doRestore:function(){
+    try{var p=JSON.parse($('#rtxt').value);if(!p.workplaces||!p.shifts)throw 0;S=p;if(!S.closed)S.closed={};save();hideModal();render()}catch(e){$('#rerr').textContent='הטקסט אינו גיבוי תקין.'}
+  },
+  wipe:function(){ask('כל הנתונים יימחקו לצמיתות מהדפדפן. למחוק?',function(){S={workplaces:[],shifts:[],closed:{}};save();UI.page='home';render()})},
+  tpl:function(){
+    var h='<h2>משמרות קבועות</h2><p class="muted">נוצרות כמשמרות מתוכננות בלבד, ואינן מוסיפות שכר עד אישור.</p>'+
+    '<label class="field"><span>מקום עבודה</span><select id="t-wp">'+activeWps().map(function(w){return '<option value="'+w.id+'">'+esc(w.name)+'</option>'}).join('')+'</select></label><div><b>ימים</b><div class="row" style="flex-wrap:wrap">'+
+    DAYS.map(function(d,i){return '<label class="chk"><input type="checkbox" class="t-d" value="'+i+'"'+(i<5?' checked':'')+'>'+d.slice(0,3)+'</label>'}).join('')+'</div></div>'+
+    '<div class="grid3"><label class="field"><span>התחלה</span><input type="time" id="t-st" value="08:00"></label><label class="field"><span>סיום</span><input type="time" id="t-en" value="16:00"></label><label class="field"><span>שבועות קדימה</span><input type="number" id="t-wk" value="4" min="1" max="12"></label></div>'+
+    '<label class="field"><span>הפסקה ללא תשלום (דקות)</span><input type="number" id="t-br" value="30" min="0"></label>'+
+    '<div class="row"><button class="btn pri sp" data-a="tplSave">יצירה</button><button class="btn sp" data-a="closeModal">ביטול</button></div>';
+    showModal(h);
+  },
+  tplSave:function(){
+    var wp=$('#t-wp').value,st=$('#t-st').value,en=$('#t-en').value,wk=Math.min(12,Math.max(1,parseInt($('#t-wk').value)||4)),br=parseInt($('#t-br').value)||0;
+    var days=[].map.call(document.querySelectorAll('.t-d:checked'),function(x){return +x.value});
+    var w=wpById(wp);var cnt=0;var today=ds(new Date());
+    for(var i=0;i<wk*7;i++){
+      var date=addDays(today,i);if(days.indexOf(pd(date).getDay())<0)continue;
+      var endDate=en<=st?addDays(date,1):date;var br2=[];
+      if(br>0){var p=st.split(':');var a=+p[0]*60+ +p[1]+120;var z=a+br;br2.push({s:pad(Math.floor(a/60)%24)+':'+pad(a%60),e:pad(Math.floor(z/60)%24)+':'+pad(z%60),paid:false})}
+      S.shifts.push({id:uid(),wp:wp,start:date+'T'+st,end:endDate+'T'+en,breaks:br2,tag:'regular',bonus:'',travel:w.travel||'',tips:'',tipsPaid:false,note:'משמרת קבועה',status:'planned',source:'template'});cnt++;
+    }
+    save();hideModal();render();
+  }
+};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var fn=A[el.dataset.a];if(!fn)return;
+  if(el.tagName==='A')return;
+  fn(el.dataset,el,e);
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.ch==='filter'){UI.filter=t.value;resetPeriod();render()}
+});
+document.addEventListener('input',function(e){
+  var l=e.target.dataset&&e.target.dataset.live;if(!l)return;
+  if(l==='calc')updateCalc();else if(l==='cmp')updateCmp();else if(l==='shiftHint')updateHint();
+  else if(l==='netmode'){var a=$('#net-auto'),m=$('#net-man');if(a&&m){a.hidden=e.target.value!=='auto';m.hidden=e.target.value!=='manual'}}
+});
+resetPeriod();
+render();
+updateCmp();
+</script>
+</body>
+</html>
