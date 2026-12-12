@@ -164,7 +164,7 @@ function localProfiles(){try{return JSON.parse(lsGet(PKEY)||'[]')}catch(e){retur
 function addLocalProfile(n){var l=localProfiles();if(l.indexOf(n)<0){l.push(n);lsSet(PKEY,JSON.stringify(l))}}
 function normS(p){if(!p||!p.workplaces)p={workplaces:[],shifts:[],closed:{}};if(!p.shifts)p.shifts=[];if(!p.closed)p.closed={};return p}
 function loadLocal(name){var r=lsGet(DKEY+name);try{return normS(r?JSON.parse(r):null)}catch(e){return normS(null)}}
-function save(){if(!UI.user)return;S.updated=Date.now();lsSet(DKEY+UI.user,JSON.stringify(S));scheduleCloud();scheduleGh()}
+function save(){if(!UI.user)return;S.updated=Date.now();lsSet(DKEY+UI.user,JSON.stringify(S));scheduleCloud();scheduleGh();ensureShabbat()}
 
 /* ---------- cloud sync (private per claude.ai account, via the db capability) ---------- */
 var CL={db:null,uid:null,status:'local',last:{},timer:null,running:false,again:false};
@@ -176,7 +176,7 @@ function setCloud(s){CL.status=s;[].forEach.call(document.querySelectorAll('[dat
 function pid(n){return 'x'+Array.from(n).map(function(c){return c.codePointAt(0).toString(36)}).join('-')}
 function packCloud(){
   var id=pid(UI.user),docs={};
-  docs['m_'+id]={name:UI.user,updated:S.updated||0,workplaces:S.workplaces,closed:S.closed};
+  docs['m_'+id]={name:UI.user,updated:S.updated||0,workplaces:S.workplaces,closed:S.closed,shabbat:sbPub()};
   var by={};S.shifts.forEach(function(s){var k=s.start.slice(0,7).replace('-','');(by[k]=by[k]||[]).push(s)});
   Object.keys(by).forEach(function(k){docs['s_'+id+'_'+k]={shifts:by[k]}});
   return docs;
@@ -226,7 +226,7 @@ async function cloudLoad(){
       else if(did.indexOf('s_'+id+'_')===0){shifts=shifts.concat(d.data().shifts||[]);CL.last[did]=JSON.stringify(d.data())}
     });
     if(main&&(main.updated||0)>(S.updated||0)){
-      S=normS({workplaces:JSON.parse(JSON.stringify(main.workplaces||[])),shifts:JSON.parse(JSON.stringify(shifts)),closed:JSON.parse(JSON.stringify(main.closed||{})),updated:main.updated});
+      S=normS({workplaces:JSON.parse(JSON.stringify(main.workplaces||[])),shifts:JSON.parse(JSON.stringify(shifts)),closed:JSON.parse(JSON.stringify(main.closed||{})),shabbat:sbFrom(main.shabbat),updated:main.updated});
       lsSet(DKEY+UI.user,JSON.stringify(S));resetPeriod();render();setCloud('ok');
     }else{await pushCloud()}
     if(CL.status==='sync'&&!CL.running)setCloud('ok');
@@ -287,12 +287,12 @@ async function ghCheckRepo(){
 }
 function scheduleGh(){if(!GH.cfg||!UI.user)return;clearTimeout(GH.timer);GH.timer=setTimeout(ghSync,3000)}
 function ghAdopt(remote){
-  S=normS({workplaces:remote.workplaces,shifts:remote.shifts,closed:remote.closed,updated:remote.updated});
-  lsSet(DKEY+UI.user,JSON.stringify(S));ghLast(S.updated||0);resetPeriod();render();scheduleCloud();
+  S=normS({workplaces:remote.workplaces,shifts:remote.shifts,closed:remote.closed,shabbat:sbFrom(remote.shabbat),updated:remote.updated});
+  lsSet(DKEY+UI.user,JSON.stringify(S));ghLast(S.updated||0);resetPeriod();render();scheduleCloud();ensureShabbat();
 }
 async function ghPut(base,sha){
   var u=S.updated||0;
-  var body={message:'sync '+new Date().toISOString(),content:b64e(JSON.stringify({app:'shachar',user:UI.user,updated:u,workplaces:S.workplaces,shifts:S.shifts,closed:S.closed}))};
+  var body={message:'sync '+new Date().toISOString(),content:b64e(JSON.stringify({app:'shachar',user:UI.user,updated:u,shabbat:sbPub(),workplaces:S.workplaces,shifts:S.shifts,closed:S.closed}))};
   if(sha)body.sha=sha;if(GH.cfg.branch)body.branch=GH.cfg.branch;
   var r=await ghApi(base,{method:'PUT',body:JSON.stringify(body)});
   if(r.status===200||r.status===201){ghLast(u);return}
@@ -301,7 +301,7 @@ async function ghPut(base,sha){
 }
 function mergeS(a,b){
   function un(x,y){var m={};(y||[]).forEach(function(i){m[i.id]=i});(x||[]).forEach(function(i){m[i.id]=i});return Object.keys(m).map(function(k){return m[k]})}
-  return normS({workplaces:un(a.workplaces,b.workplaces),shifts:un(a.shifts,b.shifts),closed:Object.assign({},b.closed||{},a.closed||{}),updated:Date.now()});
+  return normS({workplaces:un(a.workplaces,b.workplaces),shifts:un(a.shifts,b.shifts),closed:Object.assign({},b.closed||{},a.closed||{}),shabbat:a.shabbat||sbFrom(b.shabbat),updated:Date.now()});
 }
 function when(ts){return ts?new Date(ts).toLocaleString('he-IL'):'–'}
 function ghConflict(remote){
@@ -362,13 +362,17 @@ function loginUser(name){
   S=loadLocal(name);
   if(first&&lsGet(OLDKEY)){try{S=normS(JSON.parse(lsGet(OLDKEY)));save()}catch(e){}}
   UI.filter='all';UI.page='home';CL.last={};resetPeriod();render();setCloud(CL.db?'ok':'local');
-  cloudLoad();ghSync();
+  cloudLoad();ghSync();ensureShabbat();
 }
 function boot(){
   ghLoadCfg();
+  if(location.hash.indexOf('#gh=')===0){
+    try{var gc=JSON.parse(b64d(decodeURIComponent(location.hash.slice(4))));if(gc.repo&&gc.token){GH.cfg={repo:gc.repo,token:gc.token,dir:gc.dir||'shachar-data',branch:gc.branch||''};lsSet(GKEY,JSON.stringify(GH.cfg));GH.status='idle'}}catch(e){}
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  }
   var last=lsGet(LKEY);
   if(last){UI.user=last;S=loadLocal(last)}
-  resetPeriod();render();updateCmp();initCloud();ghSync();
+  resetPeriod();render();updateCmp();initCloud();ghSync();ensureShabbat();
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&GH.cfg&&UI.user&&Date.now()-GH.lastRun>15000)ghSync()});
 
@@ -405,8 +409,93 @@ function shiftMinutes(s){
   var un=0;breakRanges(s).forEach(function(b){if(!b.paid)un+=b.min});
   return {total:total,unpaid:un,paid:Math.max(0,total-un)};
 }
-function isRestDay(s){
-  return pd(s.start.slice(0,10)).getDay()===6||s.tag==='holiday';
+/* ---------- Shabbat / Yom Tov windows: candle lighting -> havdalah, loaded online from Hebcal ---------- */
+var SHB_CITIES=[['תל אביב','293397'],['ירושלים','281184'],['חיפה','294801'],['באר שבע','295530'],['אילת','295277'],['נתניה','294778'],['אשדוד','295629'],['פתח תקווה','293918'],['ראשון לציון','295620']];
+var SB_STATE={status:'idle',msg:'',failAt:0,running:false};
+var SWC={key:null,wins:null};
+function sbCfg(){var sb=S.shabbat||{};return {geo:sb.geo||'293397',b:sb.b==null?'':String(sb.b)}}
+function sbPub(){return S.shabbat?{geo:S.shabbat.geo,b:S.shabbat.b==null?'':S.shabbat.b}:{}}
+function sbFrom(x){
+  var cur=S.shabbat;if(!x||!x.geo)return cur;
+  var same=cur&&cur.geo===x.geo&&String(cur.b||'')===String(x.b||'');
+  return {geo:x.geo,b:x.b==null?'':x.b,byYear:same&&cur.byYear?cur.byYear:{},name:cur&&cur.name,fetched:cur&&cur.fetched};
+}
+function sbText(){
+  var sb=S.shabbat||{};
+  if(SB_STATE.status==='sync')return '⏳ מעדכן זמני שבת מהאינטרנט';
+  if(SB_STATE.status==='err')return '⚠️ '+(SB_STATE.msg||'לא ניתן לטעון זמני שבת מהאינטרנט. כרגע שבת מחושבת לפי יום שבת בלבד. אם הדף פתוח בתוך claude.ai החיבור חסום, והוא יעבוד כשהדף מוארח ב־ GitHub Pages.');
+  if(sb.fetched)return '✓ זמני שבת וחג מעודכנים'+(sb.name?' ('+sb.name+')':'')+' · עודכן '+when(sb.fetched);
+  return 'טרם נטענו זמנים';
+}
+function sbSet(s,msg){SB_STATE.status=s;SB_STATE.msg=msg||'';[].forEach.call(document.querySelectorAll('[data-sb]'),function(e){e.textContent=sbText()})}
+function shabbatWins(){
+  var sb=S.shabbat;if(!sb||!sb.byYear)return null;
+  var key=Object.keys(sb.byYear).join(',')+':'+(sb.fetched||0)+':'+sb.geo;
+  if(SWC.key===key)return SWC.wins;
+  var seen={},w=[];
+  Object.keys(sb.byYear).forEach(function(y){sb.byYear[y].forEach(function(p){if(seen[p[0]])return;seen[p[0]]=1;w.push([pd(p[0]).getTime(),pd(p[1]).getTime(),p[0],p[1]])})});
+  w.sort(function(x,y){return x[0]-y[0]});SWC.key=key;SWC.wins=w;return w;
+}
+function pairWindows(items){
+  var ev=items.filter(function(i){return (i.category==='candles'||i.category==='havdalah')&&i.date&&i.date.length>10}).map(function(i){return [i.date.slice(0,16),i.category]});
+  ev.sort(function(a,b){return a[0]<b[0]?-1:1});
+  var out=[],open=null;
+  ev.forEach(function(e){if(e[1]==='candles'){if(!open)open=e[0]}else if(open){out.push([open,e[0]]);open=null}});
+  return out;
+}
+function paidIntervals(s){
+  var a=pd(s.start).getTime(),z=pd(s.end).getTime();
+  var br=breakRanges(s).filter(function(b){return !b.paid}).sort(function(x,y){return x.a-y.a});
+  var out=[],cur=a;
+  br.forEach(function(b){var ba=b.a.getTime(),bz=b.z.getTime();if(ba>cur)out.push([cur,Math.min(ba,z)]);cur=Math.max(cur,bz)});
+  if(cur<z)out.push([cur,z]);return out;
+}
+function restSplit(s,h){
+  if(s.tag==='holiday')return {rest:h,reg:0,why:'המשמרת סומנה ידנית כחג או יום מנוחה.'};
+  var sb=S.shabbat,wins=shabbatWins(),yr=s.start.slice(0,4);
+  if(wins&&sb.byYear[yr]){
+    var restMs=0,used=[];
+    paidIntervals(s).forEach(function(iv){wins.forEach(function(w){var o=Math.min(iv[1],w[1])-Math.max(iv[0],w[0]);if(o>0){restMs+=o;if(used.indexOf(w)<0)used.push(w)}})});
+    var rest=Math.min(h,restMs/3600000);
+    var why=rest>0?'השעות שחלו בין כניסת שבת/חג ליציאתם: '+used.map(function(w){return 'כניסה '+dm(w[2])+' '+w[2].slice(11,16)+' ויציאה '+dm(w[3])+' '+w[3].slice(11,16)}).join('; ')+'.':'';
+    return {rest:rest,reg:Math.max(0,h-rest),why:why};
+  }
+  if(pd(s.start.slice(0,10)).getDay()===6)return {rest:h,reg:0,why:'לא נטענו זמני שבת לשנה זו, ולכן המשמרת חושבה לפי יום שבת בלבד.'};
+  return {rest:0,reg:h,why:''};
+}
+async function ensureShabbat(force){
+  if(typeof fetch==='undefined'||!UI.user||!S.workplaces.length||SB_STATE.running)return;
+  var cfg=sbCfg();var sb=S.shabbat=S.shabbat||{geo:cfg.geo,b:cfg.b,byYear:{}};
+  if(!sb.byYear)sb.byYear={};
+  var ys={},cy=new Date().getFullYear();ys[cy]=1;ys[cy+1]=1;S.shifts.forEach(function(s){ys[s.start.slice(0,4)]=1});
+  var need=Object.keys(ys).filter(function(y){return force||!sb.byYear[y]});
+  if(!need.length)return;
+  if(!force&&Date.now()-SB_STATE.failAt<600000)return;
+  SB_STATE.running=true;sbSet('sync');
+  try{
+    for(var i=0;i<need.length;i++){
+      var y=parseInt(need[i]);
+      var url='https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=off&mod=off&nx=off&ss=off&mf=off&s=off&c=on&M=on&i=on&geo=geoname&geonameid='+cfg.geo+(cfg.b!==''?'&b='+cfg.b:'')+'&start='+(y-1)+'-12-25&end='+(y+1)+'-01-05';
+      var r=await fetch(url);if(!r.ok)throw 0;
+      var j=await r.json();
+      if(j.location&&j.location.title)sb.name=j.location.title;
+      sb.byYear[y]=pairWindows(j.items||[]).filter(function(p){return p[0].slice(0,4)==String(y)||p[1].slice(0,4)==String(y)});
+    }
+    sb.fetched=Date.now();SB_STATE.failAt=0;sbSet('ok');save();render();
+  }catch(e){SB_STATE.failAt=Date.now();sbSet('err')}
+  SB_STATE.running=false;
+}
+function shabbatCard(){
+  var cfg=sbCfg(),known=SHB_CITIES.some(function(c){return c[1]===cfg.geo});
+  var opts=SHB_CITIES.map(function(c){return '<option value="'+c[1]+'"'+(c[1]===cfg.geo?' selected':'')+'>'+c[0]+'</option>'}).join('')+'<option value="other"'+(known?'':' selected')+'>אחר (מזהה Geonames)</option>';
+  var nxt='',wins=shabbatWins(),t=Date.now();
+  if(wins)for(var i=0;i<wins.length;i++)if(wins[i][1]>t){nxt='<p>הכניסה הקרובה: <b>'+dmy(wins[i][2])+' '+wins[i][2].slice(11,16)+'</b> · יציאה: <b>'+dmy(wins[i][3])+' '+wins[i][3].slice(11,16)+'</b></p>';break}
+  return '<div class="card"><h2>זמני כניסת ויציאת שבת וחג</h2><p class="muted" data-sb>'+esc(sbText())+'</p>'+nxt+
+   '<p class="muted">שעות עבודה שחלות מהדלקת נרות ועד יציאת השבת או החג מחושבות בתעריף מנוחה. הזמנים נטענים מהאינטרנט ומתעדכנים אוטומטית לשנים שבהן יש משמרות.</p>'+
+   '<div class="grid2"><label class="field"><span>מיקום</span><select id="sb-city">'+opts+'</select></label>'+
+   '<label class="field"><span>מזהה Geonames (רק לבחירה באחר)</span><input id="sb-geo" dir="ltr" inputmode="numeric" value="'+(known?'':esc(cfg.geo))+'"></label></div>'+
+   '<label class="field"><span>דקות הדלקת נרות לפני השקיעה (ריק = ברירת המחדל של המקום)</span><input id="sb-b" dir="ltr" inputmode="numeric" value="'+esc(cfg.b)+'"></label>'+
+   '<div class="row" style="flex-wrap:wrap"><button class="btn pri" data-a="sbSave">שמירה ועדכון</button><button class="btn" data-a="sbRefresh">עדכון עכשיו</button></div><p class="muted">זמנים באדיבות Hebcal.com</p></div>';
 }
 /* computeAll: per workplace, per day accumulation; returns map id -> result */
 function calcAll(){
@@ -422,17 +511,17 @@ function calcAll(){
       var R=wp.rules;var lines=[];
       var before=acc[day]||0;
       function line(label,hrs,pct,why){if(hrs<=0.00001)return;lines.push({label:label,h:hrs,pct:pct,rate:rate,amt:r2(hrs*rate*pct/100),why:why,ot:label.indexOf('נוספות')>=0})}
-      if(isRestDay(s)){
-        line('שעות שבת/חג',h,R.rest,'המשמרת חלה ביום שבת או סומנה כחג. מופעל תעריף מנוחה '+R.rest+'%. שעות אלה אינן נספרות שוב כשעות נוספות, והתעריפים אינם מצטברים.');
-      }else{
+      var sp=restSplit(s,h);
+      if(sp.rest>0.00001)line('שעות שבת/חג',sp.rest,R.rest,sp.why+' מופעל תעריף מנוחה '+R.rest+'%. שעות אלה אינן נספרות שוב כשעות נוספות, והתעריפים אינם מצטברים.');
+      if(sp.reg>0.00001){
         var nightPct=(s.tag==='night'&&R.night>100)?R.night:100;
-        var a=before,b=before+h;
+        var a=before,b=before+sp.reg;
         function seg(lo,hi){return Math.max(0,Math.min(b,hi)-Math.max(a,lo))}
         var reg=seg(0,R.daily),o1=seg(R.daily,R.daily+R.ot1h),o2=seg(R.daily+R.ot1h,1e9);
         line(nightPct>100?'שעות רגילות (לילה)':'שעות רגילות',reg,nightPct,'עד '+R.daily+' שעות ביום, לפי צבירה יומית.'+(nightPct>100?' בשעות לילה מופעל תעריף לילה '+nightPct+' אחוז, והוא אינו מצטבר עם תוספת אחרת.':''));
         line('שעות נוספות '+R.ot1+'%',o1,R.ot1,'השעות '+(R.daily)+'–'+(R.daily+R.ot1h)+' ביום (צבירה יומית כוללת משמרות קודמות באותו יום).');
         line('שעות נוספות '+R.ot2+'%',o2,R.ot2,'שעות מעבר ל־'+(R.daily+R.ot1h)+' ביום.');
-        acc[day]=before+h;
+        acc[day]=before+sp.reg;
       }
       var wages=lines.reduce(function(t,l){return t+l.amt},0);
       var bonus=num(s.bonus),tipsAll=num(s.tips),tips=s.tipsPaid?0:tipsAll,travel=num(s.travel);
@@ -760,6 +849,7 @@ function pageSettings(){
   var h=header('הגדרות');
   h+='<div class="card"><h2>משתמש וסנכרון</h2><p>משתמש: <b>'+esc(UI.user)+'</b></p><p class="muted" data-cb>'+esc(badge())+'</p><p class="muted">'+(CL.db?'הנתונים נשמרים במכשיר ובענן, בחשבון claude.ai שלך בלבד, ונטענים בכל מכשיר.':'הנתונים נשמרים במכשיר הזה בלבד. לסנכרון בין מכשירים יש לפתוח את הדף מחשבון claude.ai מחובר, עם הרשאת כתיבה (Contributor ומעלה).')+'</p><div class="row" style="flex-wrap:wrap">'+(CL.db?'<button class="btn" data-a="syncNow">סנכרון עכשיו</button>':'')+'<button class="btn" data-a="logout">החלפת משתמש</button></div></div>';
   h+=ghCard();
+  h+=shabbatCard();
   h+='<div class="card"><div class="row"><h2 class="sp">מקומות עבודה</h2><button class="btn sm pri" data-a="wpNew">הוספה</button></div>';
   S.workplaces.forEach(function(w){
     h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:14px;height:14px;border-radius:50%;background:'+w.color+'"></span><div class="sp"><b>'+esc(w.name)+'</b>'+(w.archived?' <span class="pill rep">בארכיון</span>':'')+'<div class="muted">'+moneyT(wageAt(w,ds(new Date())))+' לשעה · תקופה מה־'+w.pstart+' בחודש</div></div><button class="btn sm" data-a="wpEdit" data-id="'+w.id+'">עריכה</button></div>';
@@ -818,7 +908,7 @@ function updateHint(){
   if(!date||!st||!en){el.textContent='';return}
   var over=en<=st;var endDate=over?addDays(date,1):date;
   var mins=((pd(endDate+'T'+en)-pd(date+'T'+st))/60000);
-  var extra=pd(date).getDay()===6?' · יום שבת: יחושב בתעריף מנוחה':'';
+  var extra=[5,6].indexOf(pd(date).getDay())>=0?' · שעות בין כניסת שבת ליציאתה יחושבו בתעריף מנוחה':'';
   el.innerHTML=(over?'<b style="color:var(--plan)">המשמרת מסתיימת למחרת, ב־'+dmy(endDate)+'.</b> ':'')+'משך כולל: '+hmT(mins)+' שעות'+extra;
 }
 function openShiftForm(d){UI.draft=d;showModal(shiftFormHtml(d));updateHint()}
@@ -991,13 +1081,21 @@ var A={
     ghSync();
   },
   ghNow:function(){ghSync()},
+  sbSave:function(){
+    var sel=$('#sb-city').value,geo=sel==='other'?$('#sb-geo').value.trim():sel,b=$('#sb-b').value.trim();
+    if(!/^[0-9]+$/.test(geo)){sbSet('err','מזהה המיקום חייב להיות מספר');return}
+    if(b!==''&&!/^[0-9]{1,3}$/.test(b)){sbSet('err','דקות הדלקה חייבות להיות מספר');return}
+    S.shabbat={geo:geo,b:b,byYear:{}};SB_STATE.failAt=0;save();render();
+  },
+  sbRefresh:function(){if(S.shabbat)S.shabbat.byYear={};SB_STATE.failAt=0;ensureShabbat(true)},
   ghCode:function(){
     if(!GH.cfg){setGh('err','יש להתחבר קודם');return}
-    textModal('קוד חיבור',b64e(JSON.stringify(GH.cfg)),'<div class="alert err">הקוד כולל את האסימון. אל תשתפו אותו עם אחרים.</div>');
+    textModal('קישור חיבור',location.origin+location.pathname+'#gh='+b64e(JSON.stringify(GH.cfg)),'<div class="alert err">הקישור כולל את האסימון. פתחו אותו במכשיר החדש, והחיבור ייעשה אוטומטית. אל תשתפו אותו עם אחרים, ומחקו את ההודעה אחר השימוש.</div>');
   },
   ghUseCode:function(){
     try{
-      var c=JSON.parse(b64d($('#g-code').value.trim()));
+      var cv=$('#g-code').value.trim(),ci=cv.indexOf('#gh=');if(ci>=0)cv=cv.slice(ci+4);
+      var c=JSON.parse(b64d(cv));
       if(!c.repo||!c.token)throw 0;
       $('#g-repo').value=c.repo;$('#g-token').value=c.token;$('#g-dir').value=c.dir||'shachar-data';$('#g-br').value=c.branch||'';
       A.ghSave();
