@@ -164,13 +164,13 @@ function localProfiles(){try{return JSON.parse(lsGet(PKEY)||'[]')}catch(e){retur
 function addLocalProfile(n){var l=localProfiles();if(l.indexOf(n)<0){l.push(n);lsSet(PKEY,JSON.stringify(l))}}
 function normS(p){if(!p||!p.workplaces)p={workplaces:[],shifts:[],closed:{}};if(!p.shifts)p.shifts=[];if(!p.closed)p.closed={};return p}
 function loadLocal(name){var r=lsGet(DKEY+name);try{return normS(r?JSON.parse(r):null)}catch(e){return normS(null)}}
-function save(){if(!UI.user)return;S.updated=Date.now();lsSet(DKEY+UI.user,JSON.stringify(S));scheduleCloud()}
+function save(){if(!UI.user)return;S.updated=Date.now();lsSet(DKEY+UI.user,JSON.stringify(S));scheduleCloud();scheduleGh()}
 
 /* ---------- cloud sync (private per claude.ai account, via the db capability) ---------- */
 var CL={db:null,uid:null,status:'local',last:{},timer:null,running:false,again:false};
 function badge(){
   var t=CL.status==='ok'?'☁️ מסונכרן':CL.status==='sync'?'⏳ מסנכרן':CL.status==='err'?'⚠️ שגיאת סנכרון':CL.db?'☁️ זמין':'💾 מקומי';
-  return (UI.user?'👤 '+UI.user+' · ':'')+t;
+  return (UI.user?'👤 '+UI.user+' · ':'')+t+(GH.cfg?' · GitHub '+({ok:'✓',sync:'⏳',err:'⚠️',conflict:'⚠️',idle:''}[GH.status]||''):'');
 }
 function setCloud(s){CL.status=s;[].forEach.call(document.querySelectorAll('[data-cb]'),function(e){e.textContent=badge()})}
 function pid(n){return 'x'+Array.from(n).map(function(c){return c.codePointAt(0).toString(36)}).join('-')}
@@ -243,6 +243,116 @@ async function initCloud(){
     if(UI.user)await cloudLoad();
   }catch(e){}
 }
+/* ---------- GitHub sync: a JSON file in the user's PRIVATE repo, via the GitHub contents API ---------- */
+var GKEY='shachar:gh';
+var GH={cfg:null,status:'off',msg:'',running:false,again:false,timer:null,pending:null,lastRun:0};
+function ghLoadCfg(){
+  try{GH.cfg=JSON.parse(lsGet(GKEY)||'null')}catch(e){GH.cfg=null}
+  if(GH.cfg&&GH.cfg.repo&&GH.cfg.token)GH.status='idle';else{GH.cfg=null;GH.status='off'}
+}
+function ghLast(v){var k='shachar:ghlast:'+UI.user;if(v===undefined)return num(lsGet(k));lsSet(k,String(v))}
+function ghText(){
+  if(GH.status==='err')return '⚠️ '+(GH.msg||'שגיאה');
+  if(!GH.cfg)return 'לא מחובר';
+  return {idle:'מחובר, ממתין לסנכרון',sync:'⏳ מסנכרן',ok:'✓ מסונכרן ל־ GitHub',conflict:'⚠️ התנגשות בין גרסאות'}[GH.status]||'';
+}
+function setGh(s,msg){
+  GH.status=s;GH.msg=msg||'';
+  [].forEach.call(document.querySelectorAll('[data-gh]'),function(e){e.textContent=ghText()});
+  setCloud(CL.status);
+}
+function ghErr(e){
+  var c=e&&e.code;
+  if(c===401)return 'האסימון אינו תקין או שפג תוקפו';
+  if(c===403)return 'אין הרשאה, או שחרגתם ממגבלת הקריאות. ודאו שלאסימון יש Contents: Read and write';
+  if(c===404)return 'המאגר לא נמצא, או שאין לאסימון גישה אליו';
+  if(c==='public')return 'המאגר ציבורי. מטעמי פרטיות הסנכרון עובד רק עם מאגר פרטי (Private)';
+  if(c)return 'שגיאת GitHub '+c;
+  return 'אין חיבור ל־ GitHub. אם הדף נפתח בתוך claude.ai החיבור חסום שם, והסנכרון יעבוד כשהדף מוארח ב־ GitHub Pages';
+}
+function ghApi(p,opt){
+  opt=opt||{};
+  opt.headers=Object.assign({'Authorization':'Bearer '+GH.cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{});
+  return fetch('https://api.github.com'+p,opt);
+}
+function b64e(str){var b=new TextEncoder().encode(str),s='';for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)}
+function b64d(b){var s=atob(b.replace(/\s/g,'')),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new TextDecoder().decode(a)}
+function ghPath(){return (GH.cfg.dir||'shachar-data')+'/'+pid(UI.user)+'.json'}
+async function ghCheckRepo(){
+  var r=await ghApi('/repos/'+GH.cfg.repo);
+  if(!r.ok)throw {code:r.status};
+  var j=await r.json();
+  if(!j.private)throw {code:'public'};
+}
+function scheduleGh(){if(!GH.cfg||!UI.user)return;clearTimeout(GH.timer);GH.timer=setTimeout(ghSync,3000)}
+function ghAdopt(remote){
+  S=normS({workplaces:remote.workplaces,shifts:remote.shifts,closed:remote.closed,updated:remote.updated});
+  lsSet(DKEY+UI.user,JSON.stringify(S));ghLast(S.updated||0);resetPeriod();render();scheduleCloud();
+}
+async function ghPut(base,sha){
+  var u=S.updated||0;
+  var body={message:'sync '+new Date().toISOString(),content:b64e(JSON.stringify({app:'shachar',user:UI.user,updated:u,workplaces:S.workplaces,shifts:S.shifts,closed:S.closed}))};
+  if(sha)body.sha=sha;if(GH.cfg.branch)body.branch=GH.cfg.branch;
+  var r=await ghApi(base,{method:'PUT',body:JSON.stringify(body)});
+  if(r.status===200||r.status===201){ghLast(u);return}
+  if(r.status===409||r.status===422){GH.again=true;return}
+  throw {code:r.status};
+}
+function mergeS(a,b){
+  function un(x,y){var m={};(y||[]).forEach(function(i){m[i.id]=i});(x||[]).forEach(function(i){m[i.id]=i});return Object.keys(m).map(function(k){return m[k]})}
+  return normS({workplaces:un(a.workplaces,b.workplaces),shifts:un(a.shifts,b.shifts),closed:Object.assign({},b.closed||{},a.closed||{}),updated:Date.now()});
+}
+function when(ts){return ts?new Date(ts).toLocaleString('he-IL'):'–'}
+function ghConflict(remote){
+  GH.pending={remote:remote};setGh('conflict');
+  showModal('<h2>התנגשות בין גרסאות</h2><p>הנתונים ב־ GitHub והנתונים במכשיר הזה השתנו בנפרד. בחרו מה לשמור.</p><div class="alert">עודכן במכשיר: '+esc(when(S.updated))+'<br>עודכן ב־ GitHub: '+esc(when(remote.updated))+'</div>'+
+   '<div class="row" style="flex-wrap:wrap"><button class="btn pri" data-a="ghResolve" data-m="merge">מיזוג</button><button class="btn" data-a="ghResolve" data-m="local">לשמור את המכשיר</button><button class="btn" data-a="ghResolve" data-m="remote">לשמור את GitHub</button></div>'+
+   '<p class="muted">מיזוג מאחד משמרות, מקומות עבודה ודוחות לפי מזהה. אם אותה רשומה קיימת בשני המקומות נשמרת גרסת המכשיר, ומשמרת שנמחקה באחד המקומות עלולה לחזור.</p>');
+}
+async function ghSync(){
+  if(!GH.cfg||!UI.user)return;
+  if(GH.running){GH.again=true;return}
+  GH.running=true;GH.lastRun=Date.now();setGh('sync');
+  var guard=0,conflict=false;
+  try{
+    do{
+      GH.again=false;guard++;
+      var base='/repos/'+GH.cfg.repo+'/contents/'+ghPath().split('/').map(encodeURIComponent).join('/');
+      var getUrl=base+(GH.cfg.branch?'?ref='+encodeURIComponent(GH.cfg.branch):'');
+      var r=await ghApi(getUrl),remote=null,sha=null;
+      if(r.status===200){
+        var j=await r.json();sha=j.sha;
+        var txt=j.content?b64d(j.content):await (await ghApi(getUrl,{headers:{'Accept':'application/vnd.github.raw+json'}})).text();
+        remote=JSON.parse(txt);
+      }else if(r.status===404){await ghCheckRepo()}
+      else throw {code:r.status};
+      var lu=S.updated||0,last=ghLast(),empty=!S.workplaces.length&&!S.shifts.length;
+      if(!remote){
+        if(!empty)await ghPut(base,null);
+      }else{
+        var ru=remote.updated||0;
+        if(ru===lu){ghLast(lu)}
+        else if(empty){ghAdopt(remote)}
+        else if(ru>lu&&lu<=last){ghAdopt(remote)}
+        else if(lu>ru&&ru<=last){await ghPut(base,sha)}
+        else{conflict=true;ghConflict(remote);break}
+      }
+    }while(GH.again&&guard<3);
+    if(!conflict)setGh('ok');
+  }catch(e){setGh('err',ghErr(e))}
+  GH.running=false;
+}
+function ghCard(){
+  var c=GH.cfg||{};
+  return '<div class="card"><h2>סנכרון ל־ GitHub</h2><p class="muted" data-gh>'+esc(ghText())+'</p>'+
+   '<p class="muted">הנתונים נשמרים כקובץ JSON במאגר פרטי שלך ומתעדכנים אוטומטית בכל מכשיר שמחובר לאותו מאגר ולאותו שם משתמש.</p>'+
+   '<label class="field"><span>מאגר (בעלים/שם)</span><input id="g-repo" dir="ltr" placeholder="username/shachar-data" value="'+esc(c.repo||'')+'"></label>'+
+   '<label class="field"><span>אסימון גישה (Fine-grained token)</span><input id="g-token" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_..." value="'+esc(c.token||'')+'"></label>'+
+   '<div class="grid2"><label class="field"><span>תיקייה במאגר</span><input id="g-dir" dir="ltr" value="'+esc(c.dir||'shachar-data')+'"></label><label class="field"><span>Branch (אופציונלי)</span><input id="g-br" dir="ltr" value="'+esc(c.branch||'')+'"></label></div>'+
+   '<details><summary><b>איך מגדירים?</b><span class="muted">הצגה</span></summary><p>1. צרו מאגר פרטי (Private) וריק. 2. ב־ GitHub: Settings › Developer settings › Fine-grained tokens, וצרו אסימון עם גישה לאותו מאגר בלבד והרשאה Contents: Read and write. 3. הדביקו כאן ושמרו. את אותו מאגר ואסימון מזינים בכל מכשיר, וכניסה עם אותו שם משתמש.</p></details>'+
+   '<div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-a="ghSave">שמירה ובדיקה</button>'+(GH.cfg?'<button class="btn" data-a="ghNow">סנכרון עכשיו</button><button class="btn danger" data-a="ghOff">ניתוק</button>':'')+'</div>'+
+   '<div class="alert" style="margin-top:10px">האסימון נשמר בדפדפן של המכשיר הזה בלבד. אל תזינו אותו במחשב משותף, והשתמשו באסימון שמוגבל למאגר הזה בלבד. הסנכרון עובד רק עם מאגר פרטי.</div></div>';
+}
 function loginUser(name){
   name=String(name||'').trim().slice(0,24);if(!name)return;
   var first=localProfiles().length===0&&!lsGet(DKEY+name);
@@ -250,13 +360,15 @@ function loginUser(name){
   S=loadLocal(name);
   if(first&&lsGet(OLDKEY)){try{S=normS(JSON.parse(lsGet(OLDKEY)));save()}catch(e){}}
   UI.filter='all';UI.page='home';CL.last={};resetPeriod();render();setCloud(CL.db?'ok':'local');
-  cloudLoad();
+  cloudLoad();ghSync();
 }
 function boot(){
+  ghLoadCfg();
   var last=lsGet(LKEY);
   if(last){UI.user=last;S=loadLocal(last)}
-  resetPeriod();render();updateCmp();initCloud();
+  resetPeriod();render();updateCmp();initCloud();ghSync();
 }
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&GH.cfg&&UI.user&&Date.now()-GH.lastRun>15000)ghSync()});
 
 function wpById(id){return S.workplaces.find(function(w){return w.id===id})}
 function activeWps(){return S.workplaces.filter(function(w){return !w.archived})}
@@ -645,6 +757,7 @@ function annualChart(){
 function pageSettings(){
   var h=header('הגדרות');
   h+='<div class="card"><h2>משתמש וסנכרון</h2><p>משתמש: <b>'+esc(UI.user)+'</b></p><p class="muted" data-cb>'+esc(badge())+'</p><p class="muted">'+(CL.db?'הנתונים נשמרים במכשיר ובענן, בחשבון claude.ai שלך בלבד, ונטענים בכל מכשיר.':'הנתונים נשמרים במכשיר הזה בלבד. לסנכרון בין מכשירים יש לפתוח את הדף מחשבון claude.ai מחובר, עם הרשאת כתיבה (Contributor ומעלה).')+'</p><div class="row" style="flex-wrap:wrap">'+(CL.db?'<button class="btn" data-a="syncNow">סנכרון עכשיו</button>':'')+'<button class="btn" data-a="logout">החלפת משתמש</button></div></div>';
+  h+=ghCard();
   h+='<div class="card"><div class="row"><h2 class="sp">מקומות עבודה</h2><button class="btn sm pri" data-a="wpNew">הוספה</button></div>';
   S.workplaces.forEach(function(w){
     h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:14px;height:14px;border-radius:50%;background:'+w.color+'"></span><div class="sp"><b>'+esc(w.name)+'</b>'+(w.archived?' <span class="pill rep">בארכיון</span>':'')+'<div class="muted">'+moneyT(wageAt(w,ds(new Date())))+' לשעה · תקופה מה־'+w.pstart+' בחודש</div></div><button class="btn sm" data-a="wpEdit" data-id="'+w.id+'">עריכה</button></div>';
@@ -866,6 +979,25 @@ function loadSample(){
 
 /* ---------- actions ---------- */
 var A={
+  ghSave:async function(){
+    var repo=$('#g-repo').value.trim(),tok=$('#g-token').value.trim(),br=$('#g-br').value.trim();
+    var dir=($('#g-dir').value||'shachar-data').trim().replace(/^\/+|\/+$/g,'').replace(/[^\w.\/-]/g,'')||'shachar-data';
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok){setGh('err','יש להזין מאגר בפורמט בעלים/שם ואסימון');return}
+    GH.cfg={repo:repo,token:tok,dir:dir,branch:br};lsSet(GKEY,JSON.stringify(GH.cfg));
+    setGh('sync');
+    try{await ghCheckRepo()}catch(e){setGh('err',ghErr(e));return}
+    ghSync();
+  },
+  ghNow:function(){ghSync()},
+  ghOff:function(){GH.cfg=null;lsSet(GKEY,'');setGh('off');render()},
+  ghResolve:function(d){
+    var rm=GH.pending&&GH.pending.remote;hideModal();if(!rm)return;
+    var ru=rm.updated||0;GH.pending=null;
+    if(d.m==='remote'){ghAdopt(rm);setGh('ok');return}
+    if(d.m==='merge'){S=mergeS(S,rm);S.updated=Math.max(Date.now(),ru+1)}
+    else S.updated=Math.max(S.updated||0,ru+1);
+    lsSet(DKEY+UI.user,JSON.stringify(S));ghLast(ru);scheduleCloud();render();ghSync();
+  },
   login:function(){loginUser($('#u-name').value)},
   pickUser:function(d){loginUser(d.n)},
   logout:function(){UI.user=null;lsSet(LKEY,'');S=normS(null);CL.last={};render()},
