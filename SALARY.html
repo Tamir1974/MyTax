@@ -366,7 +366,7 @@ function summarize(P){
    המוסד לביטוח לאומי (חוזר מעסיקים 1522, שיעורי עובד שכיר), וצו ההרחבה לפנסיית חובה (6% עובד, תקרה: השכר הממוצע במשק). */
 var TAX={ver:'כללי מס ושכר 2026',year:2026,
   brackets:[[7010,10],[10060,14],[19000,20],[25100,31],[46690,35],[60130,47],[Infinity,50]],
-  point:242,defaultPoints:2.25,ssLowCap:7703,ssHighCap:51910,ssLow:4.27,ssHigh:12.17,avgWage:13769,penRate:6};
+  point:242,defaultPoints:2.25,ssLowCap:7703,ssHighCap:51910,ssLow:4.27,ssHigh:12.17,natLow:1.04,natHigh:7,hlLow:3.23,hlHigh:5.17,avgWage:13769,penRate:6};
 function taxCalc(m,points){
   var prev=0,raw=0,rows=[];
   for(var i=0;i<TAX.brackets.length&&m>prev;i++){
@@ -393,7 +393,8 @@ function netEstimate(S0,wp){
   var pts=wp.main===false?0:(wp.points==null?TAX.defaultPoints:wp.points);
   var tc=taxCalc(gross,pts);
   var lowPart=Math.min(gross,TAX.ssLowCap),highPart=Math.max(0,Math.min(gross,TAX.ssHighCap)-TAX.ssLowCap);
-  var ssLow=r2(lowPart*TAX.ssLow/100),ssHigh=r2(highPart*TAX.ssHigh/100);
+  var natLow=r2(lowPart*TAX.natLow/100),natHigh=r2(highPart*TAX.natHigh/100),hlLow=r2(lowPart*TAX.hlLow/100),hlHigh=r2(highPart*TAX.hlHigh/100);
+  var ssLow=r2(natLow+hlLow),ssHigh=r2(natHigh+hlHigh);
   var penOn=wp.pensionOn!==false;var penRate=wp.pensionRate==null?TAX.penRate:wp.pensionRate;
   var penBase=Math.min(S0.penBase||0,TAX.avgWage);var pen=penOn?r2(penBase*penRate/100):0;
   var assume=[];
@@ -403,7 +404,29 @@ function netEstimate(S0,wp){
   assume.push('ללא תיאום מס, הכנסות ממקורות אחרים, זיכוי על הפקדה לפנסיה, הטבות יישוב או נתוני מצטבר');
   if(UI.y!==TAX.year)assume.push('התקופה אינה בשנת '+TAX.year+', ומופעלים כללי '+TAX.year);
   return {ok:true,mode:'auto',tax:tc.tax,ss:r2(ssLow+ssHigh),pen:pen,net:r2(gross-tc.tax-ssLow-ssHigh-pen),missing:[],
-    rows:tc.rows,raw:tc.raw,credit:tc.credit,used:tc.used,points:pts,ssLow:ssLow,ssHigh:ssHigh,lowPart:lowPart,highPart:highPart,penBase:penBase,penOn:penOn,penRate:penRate,assume:assume};
+    rows:tc.rows,raw:tc.raw,credit:tc.credit,used:tc.used,points:pts,ssLow:ssLow,ssHigh:ssHigh,natLow:natLow,natHigh:natHigh,hlLow:hlLow,hlHigh:hlHigh,nat:r2(natLow+natHigh),health:r2(hlLow+hlHigh),lowPart:lowPart,highPart:highPart,penBase:penBase,penOn:penOn,penRate:penRate,assume:assume};
+}
+function netSsRows(ne){
+  function f(n){return Math.round(n).toLocaleString('he-IL')}
+  function formula(a,b){return '<span class="num">'+a+'%</span> על <span class="num">'+f(ne.lowPart)+' ₪</span>'+(ne.highPart>0?' + <span class="num">'+b+'%</span> על <span class="num">'+f(ne.highPart)+' ₪</span>':'')}
+  return '<tr><td><b>ביטוח לאומי</b><div class="muted">'+formula(TAX.natLow,TAX.natHigh)+'</div></td><td class="n"><b>'+money(ne.nat)+'</b></td></tr>'+
+         '<tr><td><b>ביטוח בריאות</b><div class="muted">'+formula(TAX.hlLow,TAX.hlHigh)+'</div></td><td class="n"><b>'+money(ne.health)+'</b></td></tr>';
+}
+function netTable(ne,gross){
+  var h='<h3 style="font-size:15px;margin:14px 0 6px">פירוט ניכויים <span class="pill est">הערכה</span></h3><div class="wrap"><table><tbody>';
+  h+='<tr><td><b>ברוטו</b></td><td class="n"><b>'+money(gross)+'</b></td></tr>';
+  if(ne.rows){
+    ne.rows.forEach(function(r){h+='<tr><td>מס הכנסה '+r.rate+'% על <span class="num">'+Math.round(r.from).toLocaleString('he-IL')+'–'+Math.round(r.to).toLocaleString('he-IL')+'</span></td><td class="n">'+money(r.amt)+'</td></tr>'});
+    h+='<tr><td>מס לפני זיכוי</td><td class="n">'+money(ne.raw)+'</td></tr>'+
+       '<tr><td>זיכוי: '+ne.points+' נקודות × '+TAX.point+' ₪</td><td class="n">−'+money(ne.used)+'</td></tr>'+
+       '<tr><td><b>מס הכנסה</b></td><td class="n"><b>'+money(ne.tax)+'</b></td></tr>'+netSsRows(ne);
+  }else{
+    h+='<tr><td><b>מס הכנסה</b></td><td class="n"><b>'+money(ne.tax)+'</b></td></tr><tr><td><b>ביטוח לאומי ובריאות</b></td><td class="n"><b>'+money(ne.ss)+'</b></td></tr>';
+  }
+  h+='<tr><td><b>פנסיה (חלק העובד)</b></td><td class="n"><b>'+money(ne.pen)+'</b></td></tr>'+
+     '<tr><td>סה״כ ניכויים</td><td class="n">'+money(ne.tax+ne.ss+ne.pen)+'</td></tr>'+
+     '<tr><td><b>נטו (הערכה)</b></td><td class="n"><b>'+money(ne.net)+'</b></td></tr></tbody></table></div>';
+  return h;
 }
 function netBody(ne,D){
   var h='<div style="font-size:26px;font-weight:800">'+money(ne.net)+'</div>'+
@@ -415,8 +438,7 @@ function netBody(ne,D){
     h+='<tr><td>מס לפני זיכוי</td><td class="n">'+money(ne.raw)+'</td></tr>'+
        '<tr><td>זיכוי: '+ne.points+' נקודות × '+TAX.point+' ₪</td><td class="n">−'+money(ne.used)+'</td></tr>'+
        '<tr><td><b>מס הכנסה</b></td><td class="n"><b>'+money(ne.tax)+'</b></td></tr>'+
-       '<tr><td>ביטוח לאומי ובריאות '+TAX.ssLow+'% עד '+TAX.ssLowCap.toLocaleString('he-IL')+' ₪</td><td class="n">'+money(ne.ssLow)+'</td></tr>'+
-       (ne.highPart>0?'<tr><td>ביטוח לאומי ובריאות '+TAX.ssHigh+'% על היתרה</td><td class="n">'+money(ne.ssHigh)+'</td></tr>':'')+
+       netSsRows(ne)+
        '<tr><td>פנסיה '+(ne.penOn?ne.penRate+'% מ־'+moneyT(ne.penBase):'')+'</td><td class="n">'+money(ne.pen)+'</td></tr></tbody></table></div>'+
        '<p class="muted">מקורות: לוח הניכויים החודשי של רשות המסים 2026, המוסד לביטוח לאומי (שיעורי עובד שכיר 2026) וצו ההרחבה לפנסיית חובה.</p></details>';
   }
@@ -578,6 +600,7 @@ function pageReports(){
     h+='</tbody></table></div>';
     var ne=netEstimate(S0,single);
     h+='<p>הערכת נטו: '+(ne.ok?'<b>'+money(ne.net)+'</b> <span class="pill est">הערכה</span>':'<span class="muted">לא מוצגת. '+esc(ne.why)+(ne.missing.length?' חסר: '+ne.missing.map(esc).join(', ')+'.':'')+'</span>')+'</p>';
+      if(ne.ok)h+=netTable(ne,S0.done.gross);
     h+='<p class="muted">גרסת כללים: '+RULES_VERSION+' · חושב ב־'+dmy(ds(new Date()))+'</p>';
   }
   h+='</div>';
@@ -855,7 +878,11 @@ var A={
     if(c.tips)h+='<tr><td>טיפים</td><td></td><td class="n">'+money(c.tips)+'</td></tr>';
     h+='<tr><td><b>ברוטו</b></td><td class="n">'+(c.hours!=null?hm(c.hours*60):'')+'</td><td class="n"><b>'+money(c.gross)+'</b></td></tr>';
     if(c.travel)h+='<tr><td>החזר נסיעות</td><td></td><td class="n">'+money(c.travel)+'</td></tr>';
-    h+='</tbody></table>'+(c.net!=null?'<p>הערכת נטו: <b>'+money(c.net)+'</b> <span class="pill est">הערכה</span></p>':'<p class="muted">לא הייתה הערכת נטו בעת הסגירה.</p>')+'</div>'+
+    h+='</tbody></table>'+(c.ne?'<h3 style="font-size:15px;margin:14px 0 6px">פירוט ניכויים</h3><table><tbody>'+
+       (c.ne.auto?'<tr><td>מס לפני זיכוי</td><td class="n">'+money(c.ne.raw)+'</td></tr><tr><td>זיכוי ('+c.ne.points+' נקודות)</td><td class="n">−'+money(c.ne.used)+'</td></tr>':'')+
+       '<tr><td><b>מס הכנסה</b></td><td class="n">'+money(c.ne.tax)+'</td></tr>'+
+       (c.ne.nat!=null?'<tr><td><b>ביטוח לאומי</b></td><td class="n">'+money(c.ne.nat)+'</td></tr><tr><td><b>ביטוח בריאות</b></td><td class="n">'+money(c.ne.health)+'</td></tr>':'<tr><td><b>ביטוח לאומי ובריאות</b></td><td class="n">'+money(c.ne.ss)+'</td></tr>')+
+       '<tr><td><b>פנסיה (עובד)</b></td><td class="n">'+money(c.ne.pen)+'</td></tr></tbody></table>':'')+(c.net!=null?'<p>הערכת נטו: <b>'+money(c.net)+'</b> <span class="pill est">הערכה</span></p>':'<p class="muted">לא הייתה הערכת נטו בעת הסגירה.</p>')+'</div>'+
        '<div class="row"><button class="btn danger sp" data-a="delReport" data-k="'+esc(d.k)+'">מחיקת הדוח השמור</button><button class="btn sp" data-a="closeModal">סגירה</button></div>';
     showModal(h);
   },
@@ -936,7 +963,8 @@ var A={
     var P=period();var w=curWps();if(w.length!==1)return;var S0=summarize(P);
     var ne=netEstimate(S0,w[0]);
     S.closed[w[0].id+'|'+P.key]={date:ds(new Date()),gross:S0.done.gross,rules:RULES_VERSION,label:P.label,wpName:w[0].name,hours:S0.done.h,n:S0.done.n,
-      cats:Object.keys(S0.cats).map(function(k){return {l:k,h:S0.cats[k].h,a:r2(S0.cats[k].amt)}}),bonus:S0.bonus,tips:S0.tips,travel:S0.done.travel,net:ne.ok?ne.net:null};
+      cats:Object.keys(S0.cats).map(function(k){return {l:k,h:S0.cats[k].h,a:r2(S0.cats[k].amt)}}),bonus:S0.bonus,tips:S0.tips,travel:S0.done.travel,net:ne.ok?ne.net:null,
+      ne:ne.ok?{tax:ne.tax,ss:ne.ss,nat:ne.nat,health:ne.health,pen:ne.pen,raw:ne.raw,used:ne.used,points:ne.points,auto:ne.mode==='auto'}:null};
     save();render();
   },
   csv:function(){textModal('CSV להעתקה',csvText(),'<p class="muted">העתיקו והדביקו בגיליון אלקטרוני.</p>')},
