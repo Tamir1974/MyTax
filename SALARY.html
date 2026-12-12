@@ -245,6 +245,7 @@ async function initCloud(){
 }
 /* ---------- GitHub sync: a JSON file in the user's PRIVATE repo, via the GitHub contents API ---------- */
 var GKEY='shachar:gh';
+var GH_DEFAULT_REPO='tamir1974/shachar-data';
 var GH={cfg:null,status:'off',msg:'',running:false,again:false,timer:null,pending:null,lastRun:0};
 function ghLoadCfg(){
   try{GH.cfg=JSON.parse(lsGet(GKEY)||'null')}catch(e){GH.cfg=null}
@@ -346,11 +347,12 @@ function ghCard(){
   var c=GH.cfg||{};
   return '<div class="card"><h2>סנכרון ל־ GitHub</h2><p class="muted" data-gh>'+esc(ghText())+'</p>'+
    '<p class="muted">הנתונים נשמרים כקובץ JSON במאגר פרטי שלך ומתעדכנים אוטומטית בכל מכשיר שמחובר לאותו מאגר ולאותו שם משתמש.</p>'+
-   '<label class="field"><span>מאגר (בעלים/שם)</span><input id="g-repo" dir="ltr" placeholder="username/shachar-data" value="'+esc(c.repo||'')+'"></label>'+
+   '<label class="field"><span>מאגר (בעלים/שם)</span><input id="g-repo" dir="ltr" placeholder="username/shachar-data" value="'+esc(c.repo||GH_DEFAULT_REPO)+'"></label>'+
    '<label class="field"><span>אסימון גישה (Fine-grained token)</span><input id="g-token" type="password" dir="ltr" autocomplete="off" placeholder="github_pat_..." value="'+esc(c.token||'')+'"></label>'+
    '<div class="grid2"><label class="field"><span>תיקייה במאגר</span><input id="g-dir" dir="ltr" value="'+esc(c.dir||'shachar-data')+'"></label><label class="field"><span>Branch (אופציונלי)</span><input id="g-br" dir="ltr" value="'+esc(c.branch||'')+'"></label></div>'+
    '<details><summary><b>איך מגדירים?</b><span class="muted">הצגה</span></summary><p>1. צרו מאגר פרטי (Private) וריק. 2. ב־ GitHub: Settings › Developer settings › Fine-grained tokens, וצרו אסימון עם גישה לאותו מאגר בלבד והרשאה Contents: Read and write. 3. הדביקו כאן ושמרו. את אותו מאגר ואסימון מזינים בכל מכשיר, וכניסה עם אותו שם משתמש.</p></details>'+
    '<div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-a="ghSave">שמירה ובדיקה</button>'+(GH.cfg?'<button class="btn" data-a="ghNow">סנכרון עכשיו</button><button class="btn danger" data-a="ghOff">ניתוק</button>':'')+'</div>'+
+   '<details><summary><b>חיבור מהיר למכשיר נוסף</b><span class="muted">הצגה</span></summary><p class="muted">במכשיר שכבר מחובר לחצו "הצגת קוד חיבור" והעתיקו. במכשיר החדש הדביקו את הקוד כאן ולחצו "חיבור בקוד". הקוד כולל את האסימון, לכן העבירו אותו רק לעצמכם ומחקו אותו אחר כך.</p><button class="btn" data-a="ghCode">הצגת קוד חיבור</button><label class="field"><span>קוד חיבור</span><input id="g-code" dir="ltr" autocomplete="off"></label><button class="btn" data-a="ghUseCode">חיבור בקוד</button></details>'+
    '<div class="alert" style="margin-top:10px">האסימון נשמר בדפדפן של המכשיר הזה בלבד. אל תזינו אותו במחשב משותף, והשתמשו באסימון שמוגבל למאגר הזה בלבד. הסנכרון עובד רק עם מאגר פרטי.</div></div>';
 }
 function loginUser(name){
@@ -989,6 +991,18 @@ var A={
     ghSync();
   },
   ghNow:function(){ghSync()},
+  ghCode:function(){
+    if(!GH.cfg){setGh('err','יש להתחבר קודם');return}
+    textModal('קוד חיבור',b64e(JSON.stringify(GH.cfg)),'<div class="alert err">הקוד כולל את האסימון. אל תשתפו אותו עם אחרים.</div>');
+  },
+  ghUseCode:function(){
+    try{
+      var c=JSON.parse(b64d($('#g-code').value.trim()));
+      if(!c.repo||!c.token)throw 0;
+      $('#g-repo').value=c.repo;$('#g-token').value=c.token;$('#g-dir').value=c.dir||'shachar-data';$('#g-br').value=c.branch||'';
+      A.ghSave();
+    }catch(e){setGh('err','קוד החיבור אינו תקין')}
+  },
   ghOff:function(){GH.cfg=null;lsSet(GKEY,'');setGh('off');render()},
   ghResolve:function(d){
     var rm=GH.pending&&GH.pending.remote;hideModal();if(!rm)return;
