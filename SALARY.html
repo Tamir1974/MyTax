@@ -154,12 +154,109 @@ function num(v){var x=parseFloat(v);return isFinite(x)?x:0}
 function numOrNull(v){if(v===''||v==null)return null;var x=parseFloat(v);return isFinite(x)?x:null}
 
 /* ---------- state ---------- */
-var KEY='shachar:v1';
+var OLDKEY='shachar:v1',PKEY='shachar:profiles',LKEY='shachar:last',DKEY='shachar:p:';
 var S={workplaces:[],shifts:[],closed:{}};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.workplaces)S=p;if(!S.closed)S.closed={}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var now0=new Date();
-var UI={page:'home',view:'list',filter:'all',y:now0.getFullYear(),m:now0.getMonth(),selDay:null,modal:null,warn:null,draft:null};
+var UI={user:null,cloudNames:[],page:'home',view:'list',filter:'all',y:now0.getFullYear(),m:now0.getMonth(),selDay:null,modal:null,warn:null,draft:null};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function localProfiles(){try{return JSON.parse(lsGet(PKEY)||'[]')}catch(e){return []}}
+function addLocalProfile(n){var l=localProfiles();if(l.indexOf(n)<0){l.push(n);lsSet(PKEY,JSON.stringify(l))}}
+function normS(p){if(!p||!p.workplaces)p={workplaces:[],shifts:[],closed:{}};if(!p.shifts)p.shifts=[];if(!p.closed)p.closed={};return p}
+function loadLocal(name){var r=lsGet(DKEY+name);try{return normS(r?JSON.parse(r):null)}catch(e){return normS(null)}}
+function save(){if(!UI.user)return;S.updated=Date.now();lsSet(DKEY+UI.user,JSON.stringify(S));scheduleCloud()}
+
+/* ---------- cloud sync (private per claude.ai account, via the db capability) ---------- */
+var CL={db:null,uid:null,status:'local',last:{},timer:null,running:false,again:false};
+function badge(){
+  var t=CL.status==='ok'?'☁️ מסונכרן':CL.status==='sync'?'⏳ מסנכרן':CL.status==='err'?'⚠️ שגיאת סנכרון':CL.db?'☁️ זמין':'💾 מקומי';
+  return (UI.user?'👤 '+UI.user+' · ':'')+t;
+}
+function setCloud(s){CL.status=s;[].forEach.call(document.querySelectorAll('[data-cb]'),function(e){e.textContent=badge()})}
+function pid(n){return 'x'+Array.from(n).map(function(c){return c.codePointAt(0).toString(36)}).join('-')}
+function packCloud(){
+  var id=pid(UI.user),docs={};
+  docs['m_'+id]={name:UI.user,updated:S.updated||0,workplaces:S.workplaces,closed:S.closed};
+  var by={};S.shifts.forEach(function(s){var k=s.start.slice(0,7).replace('-','');(by[k]=by[k]||[]).push(s)});
+  Object.keys(by).forEach(function(k){docs['s_'+id+'_'+k]={shifts:by[k]}});
+  return docs;
+}
+function scheduleCloud(){
+  if(!CL.db||!UI.user)return;
+  clearTimeout(CL.timer);setCloud('sync');CL.timer=setTimeout(pushCloud,900);
+}
+async function pushCloud(){
+  if(!CL.db||!UI.user)return;
+  if(CL.running){CL.again=true;return}
+  CL.running=true;setCloud('sync');
+  try{
+    do{
+      CL.again=false;
+      var docs=packCloud(),col='data/users/'+CL.uid,prefix='s_'+pid(UI.user)+'_';
+      var keys=Object.keys(docs);
+      for(var i=0;i<keys.length;i++){
+        var k=keys[i],j=JSON.stringify(docs[k]);
+        if(CL.last[k]===j)continue;
+        await CL.db.doc(col+'/'+k).set(JSON.parse(j));CL.last[k]=j;
+      }
+      var old=Object.keys(CL.last).filter(function(k){return k.indexOf(prefix)===0&&!docs[k]});
+      for(var q=0;q<old.length;q++){await CL.db.doc(col+'/'+old[q]).delete();delete CL.last[old[q]]}
+    }while(CL.again);
+    setCloud('ok');
+  }catch(e){setCloud('err')}
+  CL.running=false;
+}
+async function cloudProfiles(){
+  try{
+    var snap=await CL.db.collection('data/users/'+CL.uid).get();
+    UI.cloudNames=snap.docs.filter(function(d){return d.id.indexOf('m_')===0&&d.data()&&d.data().name}).map(function(d){return d.data().name});
+    if(!UI.user)render();
+  }catch(e){}
+}
+async function cloudLoad(){
+  if(!CL.db||!UI.user)return;
+  setCloud('sync');
+  try{
+    var id=pid(UI.user),col='data/users/'+CL.uid,snap=await CL.db.collection(col).get();
+    if(snap.metadata&&snap.metadata.fromCache){await new Promise(function(r){setTimeout(r,1500)});snap=await CL.db.collection(col).get()}
+    var main=null,shifts=[];CL.last={};
+    snap.docs.forEach(function(d){
+      var did=d.id;
+      if(did==='m_'+id){main=d.data();CL.last[did]=JSON.stringify(d.data())}
+      else if(did.indexOf('s_'+id+'_')===0){shifts=shifts.concat(d.data().shifts||[]);CL.last[did]=JSON.stringify(d.data())}
+    });
+    if(main&&(main.updated||0)>(S.updated||0)){
+      S=normS({workplaces:JSON.parse(JSON.stringify(main.workplaces||[])),shifts:JSON.parse(JSON.stringify(shifts)),closed:JSON.parse(JSON.stringify(main.closed||{})),updated:main.updated});
+      lsSet(DKEY+UI.user,JSON.stringify(S));resetPeriod();render();setCloud('ok');
+    }else{await pushCloud()}
+    if(CL.status==='sync'&&!CL.running)setCloud('ok');
+  }catch(e){setCloud('err')}
+}
+async function initCloud(){
+  if(typeof claude==='undefined'||!claude||!claude.use)return;
+  try{
+    var user=await claude.use('user'),db=await claude.use('db');
+    if(!user||!db)return;
+    var id=await user.id();if(!id)return;
+    CL.db=db;CL.uid=id;setCloud('ok');
+    await cloudProfiles();
+    if(UI.user)await cloudLoad();
+  }catch(e){}
+}
+function loginUser(name){
+  name=String(name||'').trim().slice(0,24);if(!name)return;
+  var first=localProfiles().length===0&&!lsGet(DKEY+name);
+  UI.user=name;addLocalProfile(name);lsSet(LKEY,name);
+  S=loadLocal(name);
+  if(first&&lsGet(OLDKEY)){try{S=normS(JSON.parse(lsGet(OLDKEY)));save()}catch(e){}}
+  UI.filter='all';UI.page='home';CL.last={};resetPeriod();render();setCloud(CL.db?'ok':'local');
+  cloudLoad();
+}
+function boot(){
+  var last=lsGet(LKEY);
+  if(last){UI.user=last;S=loadLocal(last)}
+  resetPeriod();render();updateCmp();initCloud();
+}
 
 function wpById(id){return S.workplaces.find(function(w){return w.id===id})}
 function activeWps(){return S.workplaces.filter(function(w){return !w.archived})}
@@ -336,14 +433,24 @@ function wpFilterSel(){
 function periodBar(P){
   return '<div class="period"><button data-a="next" aria-label="התקופה הבאה">‹</button><b>'+esc(P.label)+'</b><button data-a="prev" aria-label="התקופה הקודמת">›</button></div>';
 }
-function header(title){return '<header class="top"><h1>'+title+'</h1>'+(activeWps().length>1?wpFilterSel():'')+'</header>'}
+function header(title){return '<header class="top"><h1>'+title+'</h1>'+(activeWps().length>1?wpFilterSel():'')+'</header><div class="muted" style="margin:-4px 0 6px" data-cb>'+esc(badge())+'</div>'}
 function navBar(){
   var items=[['home','🏠','בית'],['shifts','🗓️','משמרות'],['reports','📄','דוחות'],['settings','⚙️','הגדרות']];
   return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(i){
     return '<button data-a="nav" data-p="'+i[0]+'"'+(UI.page===i[0]?' aria-current="page"':'')+'><span class="i" aria-hidden="true">'+i[1]+'</span>'+i[2]+'</button>'}).join('')+'</div></nav>';
 }
+function loginScreen(){
+  var names=localProfiles().slice();(UI.cloudNames||[]).forEach(function(n){if(names.indexOf(n)<0)names.push(n)});
+  var h='<header class="top"><h1>שעות ושכר</h1></header><div class="muted" data-cb>'+esc(badge())+'</div><div class="card"><h2>כניסה לפי שם משתמש</h2>'+
+   '<p class="muted">ההגדרות, המשמרות והדוחות נשמרים תחת שם המשתמש ונטענים אוטומטית בכניסה הבאה. כשהדף נפתח מחשבון claude.ai מחובר, הנתונים מסונכרנים גם לחשבון ואפשר לפתוח אותם מכל מכשיר.</p>';
+  if(names.length)h+='<div><b>משתמשים שמורים</b></div><div class="row" style="flex-wrap:wrap;margin:8px 0">'+names.map(function(n){return '<button class="btn" data-a="pickUser" data-n="'+esc(n)+'">👤 '+esc(n)+'</button>'}).join('')+'</div>';
+  h+='<label class="field"><span>שם משתמש חדש או קיים</span><input id="u-name" maxlength="24" autocomplete="username" placeholder="למשל: דנה"></label><button class="btn pri block" data-a="login">כניסה</button>'+
+   '<div class="alert" style="margin-top:12px">שם המשתמש אינו סיסמה ואינו מגן על המידע: מי שפותח את הדף באותו דפדפן יכול לבחור כל שם שמור. הנתונים בענן נגישים רק לחשבון claude.ai שלכם.</div></div>';
+  return h;
+}
 function render(){
   var app=$('#app');
+  if(!UI.user){app.innerHTML=loginScreen();return}
   if(!activeWps().length&&!S.workplaces.length){app.innerHTML=onboarding();return}
   if(UI.filter!=='all'&&!wpById(UI.filter))UI.filter='all';
   var body='';
@@ -355,14 +462,10 @@ function render(){
 }
 
 function onboarding(){
-  return '<header class="top"><h1>ברוכים הבאים לשעות ושכר</h1></header>'+
-  '<div class="card"><p>מעקב אחר שעות עבודה, פירוט ברוטו והערכת נטו. מתחילים ביצירת מקום עבודה ראשון. אפשר לדלג על פרטי הנטו ולהשלים אותם אחר כך.</p>'+
-  '<label class="field"><span>שם מקום העבודה</span><input id="o-name" placeholder="למשל: מסעדת הנמל"></label>'+
-  '<div class="grid2"><label class="field"><span>שכר לשעה (₪)</span><input id="o-rate" type="number" inputmode="decimal" step="0.01" placeholder="50"></label>'+
-  '<label class="field"><span>תחילת תקופת שכר (יום בחודש)</span><select id="o-ps"><option value="1">1 – חודש קלנדרי</option><option value="15">15 – עד ה־14 בחודש הבא</option><option value="10">10</option><option value="20">20</option></select></label></div>'+
-  '<button class="btn pri block" data-a="onboard">יצירה והתחלה</button>'+
-  '<p class="muted" style="margin-top:12px">רוצים רק להתרשם? <button class="btn sm" data-a="sample">טעינת נתוני דוגמה</button></p></div>'+
-  '<div class="card"><button class="btn block" data-a="calc">מחשבון שכר מהיר (בלי להירשם)</button></div>';
+  return '<header class="top"><h1>הקמה ראשונית</h1><button class="btn sm" data-a="logout">החלפת משתמש</button></header><div class="muted" data-cb>'+esc(badge())+'</div>'+
+  '<div class="card"><p>שלום '+esc(UI.user)+'. כאן אפשר להגדיר את כל ההגדרות של מקום העבודה הראשון: שכר, תקופת שכר, שעות ותוספות, נסיעות והערכת נטו. רק שם ושכר לשעה חובה, ואת כל השאר אפשר לשנות בכל עת בהגדרות.</p></div>'+
+  wpFormHtml(newWp({name:''}),true,true)+
+  '<div class="card"><p class="muted">רוצים רק להתרשם? <button class="btn sm" data-a="sample">טעינת נתוני דוגמה</button> <button class="btn sm" data-a="calc">מחשבון מהיר</button></p></div>';
 }
 
 function pageHome(){
@@ -496,6 +599,9 @@ function pageReports(){
    '<div id="cmpOut" data-g="'+S0.done.gross+'" data-h="'+S0.done.h+'" data-n="'+(single&&netEstimate(S0,single).ok?netEstimate(S0,single).net:'')+'"></div></div>';
   /* exports */
   h+='<div class="card"><h2>ייצוא ושיתוף</h2><div class="row" style="flex-wrap:wrap"><button class="btn" data-a="csv">הצגת CSV להעתקה</button><button class="btn" data-a="mail">טיוטת דוא״ל</button><button class="btn" data-a="wa">שיתוף בוואטסאפ</button></div><p class="muted">לפני כל שליחה מוצגת תצוגה מקדימה, ושום דבר לא נשלח אוטומטית. הורדת קבצים ישירה אינה זמינה בדף המתארח, לכן הנתונים מוצגים להעתקה.</p></div>';
+  /* saved reports */
+  var keys=Object.keys(S.closed).filter(function(k){return S.closed[k].label}).sort().reverse();
+  h+='<div class="card"><h2>דוחות שמורים</h2>'+(keys.length?keys.map(function(k){var c=S.closed[k];return '<button class="shift" data-a="viewReport" data-k="'+esc(k)+'"><span class="bar" style="background:var(--accent)"></span><span class="mid"><span class="t">'+esc(c.label)+'</span><br><span class="muted">'+esc(c.wpName||'')+' · נסגר ב־'+dmy(c.date)+'</span></span><span class="end"><b>'+money(c.gross)+'</b></span></button>'}).join(''):'<p class="muted">סגירת תקופה (למעלה) שומרת את הדוח כאן, עם הנתונים והכללים שחושבו אז.</p>')+'</div>';
   /* annual */
   h+=annualChart();
   return h;
@@ -515,6 +621,7 @@ function annualChart(){
 
 function pageSettings(){
   var h=header('הגדרות');
+  h+='<div class="card"><h2>משתמש וסנכרון</h2><p>משתמש: <b>'+esc(UI.user)+'</b></p><p class="muted" data-cb>'+esc(badge())+'</p><p class="muted">'+(CL.db?'הנתונים נשמרים במכשיר ובענן, בחשבון claude.ai שלך בלבד, ונטענים בכל מכשיר.':'הנתונים נשמרים במכשיר הזה בלבד. לסנכרון בין מכשירים יש לפתוח את הדף מחשבון claude.ai מחובר, עם הרשאת כתיבה (Contributor ומעלה).')+'</p><div class="row" style="flex-wrap:wrap">'+(CL.db?'<button class="btn" data-a="syncNow">סנכרון עכשיו</button>':'')+'<button class="btn" data-a="logout">החלפת משתמש</button></div></div>';
   h+='<div class="card"><div class="row"><h2 class="sp">מקומות עבודה</h2><button class="btn sm pri" data-a="wpNew">הוספה</button></div>';
   S.workplaces.forEach(function(w){
     h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:14px;height:14px;border-radius:50%;background:'+w.color+'"></span><div class="sp"><b>'+esc(w.name)+'</b>'+(w.archived?' <span class="pill rep">בארכיון</span>':'')+'<div class="muted">'+moneyT(wageAt(w,ds(new Date())))+' לשעה · תקופה מה־'+w.pstart+' בחודש</div></div><button class="btn sm" data-a="wpEdit" data-id="'+w.id+'">עריכה</button></div>';
@@ -579,7 +686,10 @@ function updateHint(){
 function openShiftForm(d){UI.draft=d;showModal(shiftFormHtml(d));updateHint()}
 function newDraft(date){
   var w=UI.filter!=='all'?wpById(UI.filter):activeWps()[0];
-  return {wp:w.id,date:date||ds(new Date()),st:'08:00',en:'16:00',breaks:[],tag:'regular',customRate:'',bonus:'',travel:w.travel||'',tips:'',tipsPaid:false,note:''};
+  var st=w.defSt||'08:00',en=w.defEn||'16:00',br=[];
+  var sm=+st.split(':')[0]*60+ +st.split(':')[1],em=+en.split(':')[0]*60+ +en.split(':')[1];if(em<=sm)em+=1440;
+  if(w.defBreak>0&&em-sm>=300){var a=(sm+240)%1440,z=(a+w.defBreak)%1440;br.push({s:pad(Math.floor(a/60))+':'+pad(a%60),e:pad(Math.floor(z/60))+':'+pad(z%60),paid:false})}
+  return {wp:w.id,date:date||ds(new Date()),st:st,en:en,breaks:br,tag:'regular',customRate:'',bonus:'',travel:w.travel||'',tips:'',tipsPaid:false,note:''};
 }
 function validateShift(d){
   var errs=[],warns=[];
@@ -607,7 +717,7 @@ function validateShift(d){
   return {errs:Array.from(new Set(errs)),warns:warns,start:start,end:end};
 }
 
-function wpFormHtml(w,isNew){
+function wpFormHtml(w,isNew,ob){
   var cur=wageAt(w,ds(new Date()));var R=w.rules;
   var h='<h2>'+(isNew?'מקום עבודה חדש':'עריכת מקום עבודה')+'</h2>';
   h+='<label class="field"><span>שם</span><input id="w-name" value="'+esc(w.name)+'"></label>';
@@ -616,6 +726,9 @@ function wpFormHtml(w,isNew){
   if(!isNew)h+='<p class="muted">שינוי שכר נשמר כתקופה חדשה ואינו משנה משמרות שקדמו לתאריך התחולה. היסטוריה: '+w.wages.filter(function(x){return x.rate>0}).sort(function(a,b){return a.from<b.from?1:-1}).map(function(x){return dmy(x.from)+': '+moneyT(x.rate)}).join(' · ')+'</p>';
   h+='<div class="grid2"><label class="field"><span>תחילת תקופת שכר (יום בחודש)</span><select id="w-ps">'+[1,10,15,20,25].map(function(x){return '<option value="'+x+'"'+(w.pstart===x?' selected':'')+'>'+x+(x===1?' – חודש קלנדרי':'')+'</option>'}).join('')+'</select></label>'+
      '<label class="field"><span>נסיעות למשמרת (₪)</span><input id="w-trav" type="number" step="0.01" inputmode="decimal" value="'+(w.travel||'')+'"></label></div>';
+  h+='<div class="grid3"><label class="field"><span>שעת התחלה רגילה</span><input id="w-dst" type="time" value="'+(w.defSt||'08:00')+'"></label>'+
+     '<label class="field"><span>שעת סיום רגילה</span><input id="w-den" type="time" value="'+(w.defEn||'16:00')+'"></label>'+
+     '<label class="field"><span>הפסקה ללא תשלום (דק׳)</span><input id="w-dbr" type="number" min="0" step="5" value="'+(w.defBreak||0)+'"></label></div>';
   h+='<label class="field"><span>צבע</span><select id="w-col">'+PAL.map(function(c,i){return '<option value="'+c+'"'+(w.color===c?' selected':'')+'>'+['כחול','ירוק','כתום','סגול','אדום','טורקיז'][i]+'</option>'}).join('')+'</select></label>';
   h+='<div class="card"><h2>כללי שעות ותוספות</h2><p class="muted">ערכי דוגמה בלבד. יש לוודא מול ההסכם והחוק החלים עליך.</p><div class="grid3">'+
      '<label class="field"><span>שעות רגילות ביום</span><input id="r-daily" type="number" step="0.25" value="'+R.daily+'"></label>'+
@@ -638,7 +751,7 @@ function wpFormHtml(w,isNew){
        '<label class="field"><span>מס הכנסה %</span><input id="n-tax" type="number" step="0.1" value="'+(w.net.tax==null?'':w.net.tax)+'"></label>'+
        '<label class="field"><span>ב״ל ובריאות %</span><input id="n-ss" type="number" step="0.1" value="'+(w.net.ss==null?'':w.net.ss)+'"></label>'+
        '<label class="field"><span>פנסיה (עובד) %</span><input id="n-pen" type="number" step="0.1" value="'+(w.net.pension==null?'':w.net.pension)+'"></label></div></div></div>';
-  h+='<div class="row"><button class="btn pri sp" data-a="wpSave" data-id="'+(isNew?'':w.id)+'">שמירה</button><button class="btn sp" data-a="closeModal">ביטול</button></div>';
+  h+=ob?'<button class="btn pri block" data-a="wpSave" data-id="">יצירה והתחלה</button>':'<div class="row"><button class="btn pri sp" data-a="wpSave" data-id="'+(isNew?'':w.id)+'">שמירה</button><button class="btn sp" data-a="closeModal">ביטול</button></div>';
   if(!isNew)h+='<div class="row" style="margin-top:10px"><button class="btn sm sp" data-a="wpArch" data-id="'+w.id+'">'+(w.archived?'שחזור מהארכיון':'העברה לארכיון')+'</button><button class="btn sm danger sp" data-a="wpDel" data-id="'+w.id+'">מחיקה עם המשמרות</button></div>';
   return h;
 }
@@ -730,6 +843,23 @@ function loadSample(){
 
 /* ---------- actions ---------- */
 var A={
+  login:function(){loginUser($('#u-name').value)},
+  pickUser:function(d){loginUser(d.n)},
+  logout:function(){UI.user=null;lsSet(LKEY,'');S=normS(null);CL.last={};render()},
+  syncNow:function(){cloudLoad()},
+  viewReport:function(d){
+    var c=S.closed[d.k];if(!c)return;
+    var h='<h2>דוח שמור: '+esc(c.label||'')+'</h2><div class="muted">'+esc(c.wpName||'')+' · נסגר ב־'+dmy(c.date)+' · '+esc(c.rules||'')+'</div><div class="card"><table><thead><tr><th>רכיב</th><th class="n">שעות</th><th class="n">סכום</th></tr></thead><tbody>';
+    (c.cats||[]).forEach(function(x){h+='<tr><td>'+esc(x.l)+'</td><td class="n">'+hm(x.h*60)+'</td><td class="n">'+money(x.a)+'</td></tr>'});
+    if(c.bonus)h+='<tr><td>בונוסים</td><td></td><td class="n">'+money(c.bonus)+'</td></tr>';
+    if(c.tips)h+='<tr><td>טיפים</td><td></td><td class="n">'+money(c.tips)+'</td></tr>';
+    h+='<tr><td><b>ברוטו</b></td><td class="n">'+(c.hours!=null?hm(c.hours*60):'')+'</td><td class="n"><b>'+money(c.gross)+'</b></td></tr>';
+    if(c.travel)h+='<tr><td>החזר נסיעות</td><td></td><td class="n">'+money(c.travel)+'</td></tr>';
+    h+='</tbody></table>'+(c.net!=null?'<p>הערכת נטו: <b>'+money(c.net)+'</b> <span class="pill est">הערכה</span></p>':'<p class="muted">לא הייתה הערכת נטו בעת הסגירה.</p>')+'</div>'+
+       '<div class="row"><button class="btn danger sp" data-a="delReport" data-k="'+esc(d.k)+'">מחיקת הדוח השמור</button><button class="btn sp" data-a="closeModal">סגירה</button></div>';
+    showModal(h);
+  },
+  delReport:function(d){ask('למחוק את הדוח השמור? המשמרות עצמן לא יימחקו.',function(){delete S.closed[d.k];save();render()})},
   nav:function(d){UI.page=d.p;UI.selDay=null;render();window.scrollTo(0,0)},
   view:function(d){UI.view=d.v;render()},
   prev:function(){shiftPeriod(-1);render()},
@@ -796,6 +926,7 @@ var A={
     w.netMode=$('#n-mode').value;w.points=numOrNull($('#n-pts').value);if(w.points==null)w.points=TAX.defaultPoints;
     w.pensionRate=numOrNull($('#n-penr').value);if(w.pensionRate==null)w.pensionRate=TAX.penRate;
     w.main=$('#n-main').checked;w.pensionOn=$('#n-peno').checked;
+    w.defSt=$('#w-dst').value||'08:00';w.defEn=$('#w-den').value||'16:00';w.defBreak=Math.max(0,parseInt($('#w-dbr').value)||0);
     if(isNew)S.workplaces.push(w);
     save();hideModal();resetPeriod();render();
   },
@@ -803,7 +934,10 @@ var A={
   wpDel:function(d){ask('המחיקה תסיר גם את כל המשמרות של מקום העבודה. אפשר להעביר לארכיון במקום. למחוק?',function(){S.workplaces=S.workplaces.filter(function(w){return w.id!==d.id});S.shifts=S.shifts.filter(function(s){return s.wp!==d.id});save();render()})},
   closePeriod:function(){
     var P=period();var w=curWps();if(w.length!==1)return;var S0=summarize(P);
-    S.closed[w[0].id+'|'+P.key]={date:ds(new Date()),gross:S0.done.gross,rules:RULES_VERSION};save();render();
+    var ne=netEstimate(S0,w[0]);
+    S.closed[w[0].id+'|'+P.key]={date:ds(new Date()),gross:S0.done.gross,rules:RULES_VERSION,label:P.label,wpName:w[0].name,hours:S0.done.h,n:S0.done.n,
+      cats:Object.keys(S0.cats).map(function(k){return {l:k,h:S0.cats[k].h,a:r2(S0.cats[k].amt)}}),bonus:S0.bonus,tips:S0.tips,travel:S0.done.travel,net:ne.ok?ne.net:null};
+    save();render();
   },
   csv:function(){textModal('CSV להעתקה',csvText(),'<p class="muted">העתיקו והדביקו בגיליון אלקטרוני.</p>')},
   mail:function(){textModal('תצוגה מקדימה: דוא״ל',summaryText(),'<p class="muted">נמען: לבחירתך בלבד. לא נשלח דבר מכאן.</p>')},
@@ -855,9 +989,8 @@ document.addEventListener('input',function(e){
   if(l==='calc')updateCalc();else if(l==='cmp')updateCmp();else if(l==='shiftHint')updateHint();
   else if(l==='netmode'){var a=$('#net-auto'),m=$('#net-man');if(a&&m){a.hidden=e.target.value!=='auto';m.hidden=e.target.value!=='manual'}}
 });
-resetPeriod();
-render();
-updateCmp();
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='u-name')A.login()});
+boot();
 </script>
 </body>
 </html>
