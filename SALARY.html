@@ -352,8 +352,41 @@ function ghCard(){
    '<div class="grid2"><label class="field"><span>תיקייה במאגר</span><input id="g-dir" dir="ltr" value="'+esc(c.dir||'shachar-data')+'"></label><label class="field"><span>Branch (אופציונלי)</span><input id="g-br" dir="ltr" value="'+esc(c.branch||'')+'"></label></div>'+
    '<details><summary><b>איך מגדירים?</b><span class="muted">הצגה</span></summary><p>1. צרו מאגר פרטי (Private) וריק. 2. ב־ GitHub: Settings › Developer settings › Fine-grained tokens, וצרו אסימון עם גישה לאותו מאגר בלבד והרשאה Contents: Read and write. 3. הדביקו כאן ושמרו. את אותו מאגר ואסימון מזינים בכל מכשיר, וכניסה עם אותו שם משתמש.</p></details>'+
    '<div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-a="ghSave">שמירה ובדיקה</button>'+(GH.cfg?'<button class="btn" data-a="ghNow">סנכרון עכשיו</button><button class="btn danger" data-a="ghOff">ניתוק</button>':'')+'</div>'+
+   '<details><summary><b>חיבור אוטומטי בכל מכשיר (קוד מוצפן באתר)</b><span class="muted">הצגה</span></summary><p class="muted">הפקו קובץ מוצפן שכולל את המאגר, האסימון ושם המשתמש, והעלו אותו לאתר בשם gh-blob.txt, באותה תיקייה של index.html. בכל מכשיר חדש יידרש רק הזנת הסיסמה, והנתונים ייטענו אוטומטית.</p><label class="field"><span>סיסמה להצפנה (לפחות 12 תווים, חזקה וייחודית)</span><input id="g-pw" type="password" autocomplete="new-password"></label><button class="btn" data-a="ghSeal">הפקת קובץ מוצפן</button></details>'+
    '<details><summary><b>חיבור מהיר למכשיר נוסף</b><span class="muted">הצגה</span></summary><p class="muted">במכשיר שכבר מחובר לחצו "הצגת קוד חיבור" והעתיקו. במכשיר החדש הדביקו את הקוד כאן ולחצו "חיבור בקוד". הקוד כולל את האסימון, לכן העבירו אותו רק לעצמכם ומחקו אותו אחר כך.</p><button class="btn" data-a="ghCode">הצגת קוד חיבור</button><label class="field"><span>קוד חיבור</span><input id="g-code" dir="ltr" autocomplete="off"></label><button class="btn" data-a="ghUseCode">חיבור בקוד</button></details>'+
    '<div class="alert" style="margin-top:10px">האסימון נשמר בדפדפן של המכשיר הזה בלבד. אל תזינו אותו במחשב משותף, והשתמשו באסימון שמוגבל למאגר הזה בלבד. הסנכרון עובד רק עם מאגר פרטי.</div></div>';
+}
+/* ---------- encrypted connection blob (gh-blob.txt next to index.html): unlock with a password on any device ---------- */
+function bytesToB64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+function b64ToBytes(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function deriveKey(pw,salt){
+  var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function sealCfg(cfg,pw){
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  var k=await deriveKey(pw,salt);
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(cfg))));
+  return 'SHGH1:'+bytesToB64(salt)+':'+bytesToB64(iv)+':'+bytesToB64(ct);
+}
+async function openCfg(blob,pw){
+  var p=blob.trim().split(':');if(p[0]!=='SHGH1'||p.length!==4)throw 0;
+  var k=await deriveKey(pw,b64ToBytes(p[1]));
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(p[2])},k,b64ToBytes(p[3]));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function showUnlock(msg){
+  showModal('<h2>התחברות ל־ GitHub</h2><p class="muted">נמצא באתר קוד חיבור מוצפן. הזינו את הסיסמה כדי לחבר את המכשיר ולטעון את הנתונים השמורים.</p>'+(msg?'<div class="alert err">'+esc(msg)+'</div>':'')+
+    '<label class="field"><span>סיסמה</span><input id="u-pw" type="password" autocomplete="current-password"></label><div class="row"><button class="btn pri sp" data-a="ghUnlock">חיבור</button><button class="btn sp" data-a="closeModal">אחר כך</button></div>');
+  var f=$('#u-pw');if(f)f.focus();
+}
+async function ghFindBlob(){
+  if(GH.cfg||location.protocol==='file:'||typeof crypto==='undefined'||!crypto.subtle)return;
+  try{
+    var r=await fetch('gh-blob.txt',{cache:'no-store'});if(!r.ok)return;
+    var t=(await r.text()).trim();if(t.indexOf('SHGH1:')!==0)return;
+    GH.blob=t;showUnlock();
+  }catch(e){}
 }
 function loginUser(name){
   name=String(name||'').trim().slice(0,24);if(!name)return;
@@ -372,7 +405,7 @@ function boot(){
   }
   var last=lsGet(LKEY);
   if(last){UI.user=last;S=loadLocal(last)}
-  resetPeriod();render();updateCmp();initCloud();ghSync();ensureShabbat();
+  resetPeriod();render();updateCmp();initCloud();ghSync();ensureShabbat();ghFindBlob();
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&GH.cfg&&UI.user&&Date.now()-GH.lastRun>15000)ghSync()});
 
@@ -1088,6 +1121,23 @@ var A={
     S.shabbat={geo:geo,b:b,byYear:{}};SB_STATE.failAt=0;save();render();
   },
   sbRefresh:function(){if(S.shabbat)S.shabbat.byYear={};SB_STATE.failAt=0;ensureShabbat(true)},
+  ghUnlock:async function(){
+    var pw=$('#u-pw').value;
+    try{
+      var c=await openCfg(GH.blob,pw);if(!c.repo||!c.token)throw 0;
+      GH.cfg={repo:c.repo,token:c.token,dir:c.dir||'shachar-data',branch:c.branch||''};lsSet(GKEY,JSON.stringify(GH.cfg));GH.status='idle';
+      hideModal();
+      if(c.user&&!UI.user)loginUser(c.user);else{render();ghSync()}
+    }catch(e){showUnlock('סיסמה שגויה או קוד פגום')}
+  },
+  ghSeal:async function(){
+    var pw=$('#g-pw').value;
+    if(!GH.cfg){setGh('err','יש להתחבר קודם באמצעות מאגר ואסימון');return}
+    if(pw.length<12){setGh('err','הסיסמה חייבת להכיל לפחות 12 תווים');return}
+    if(typeof crypto==='undefined'||!crypto.subtle){setGh('err','הדפדפן אינו תומך בהצפנה');return}
+    var blob=await sealCfg(Object.assign({},GH.cfg,{user:UI.user}),pw);
+    textModal('קובץ gh-blob.txt',blob,'<p class="muted">במאגר שמארח את האתר: Add file › Create new file. השם: gh-blob.txt (באותה תיקייה של index.html). הדביקו את הטקסט ועשו Commit. הקובץ יהיה ציבורי ומוצפן, והאבטחה תלויה בחוזק הסיסמה.</p>');
+  },
   ghCode:function(){
     if(!GH.cfg){setGh('err','יש להתחבר קודם');return}
     textModal('קישור חיבור',location.origin+location.pathname+'#gh='+b64e(JSON.stringify(GH.cfg)),'<div class="alert err">הקישור כולל את האסימון. פתחו אותו במכשיר החדש, והחיבור ייעשה אוטומטית. אל תשתפו אותו עם אחרים, ומחקו את ההודעה אחר השימוש.</div>');
@@ -1261,7 +1311,7 @@ document.addEventListener('input',function(e){
   if(l==='calc')updateCalc();else if(l==='cmp')updateCmp();else if(l==='shiftHint')updateHint();
   else if(l==='netmode'){var a=$('#net-auto'),m=$('#net-man');if(a&&m){a.hidden=e.target.value!=='auto';m.hidden=e.target.value!=='manual'}}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='u-name')A.login()});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='u-name')A.login();if(e.key==='Enter'&&e.target.id==='u-pw')A.ghUnlock()});
 boot();
 </script>
 </body>
