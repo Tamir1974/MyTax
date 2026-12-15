@@ -593,37 +593,57 @@
         }
 
         /* -------------------------------------------------------------
-           DEFAULT VOCABULARY LIST (Updated from Whiteboard 18/10/2026)
+           DEFAULT VOCABULARY LIST (48 Words from Check Your Words)
         ------------------------------------------------------------- */
         const DEFAULT_WORDS = [
-            // Expressions (סעיף 2 בלוח)
-            { english: 'I have', hebrew: 'יש לי' },
-            { english: 'I like', hebrew: 'אני אוהב' },
-            { english: 'I want', hebrew: 'אני רוצה' },
-            { english: 'I can', hebrew: 'אני יכול' },
-            // Words (סעיף 3 בלוח)
-            { english: 'bag', hebrew: 'תיק' },
-            { english: 'lamp', hebrew: 'מנורה' },
-            { english: 'ten', hebrew: 'עשר' },
-            { english: 'gift', hebrew: 'מתנה' },
-            { english: 'hen', hebrew: 'תרנגולת' },
-            { english: 'mat', hebrew: 'שטיחון' },
-            { english: 'red', hebrew: 'אדום' },
-            { english: 'has', hebrew: 'יש לו / יש לה' },
-            { english: 'cat', hebrew: 'חתול' },
-            { english: 'sofa', hebrew: 'ספה' },
-            { english: 'hat', hebrew: 'כובע' },
-            { english: 'sad', hebrew: 'עצוב' },
-            { english: 'eggs', hebrew: 'ביצים' },
-            { english: 'dog', hebrew: 'כלב' },
-            { english: 'bed', hebrew: 'מיטה' },
-            { english: 'leg', hebrew: 'רגל' },
-            { english: 'sing', hebrew: 'לשיר' },
-            { english: 'big', hebrew: 'גדול' },
-            { english: 'milk', hebrew: 'חלב' },
-            { english: 'dad', hebrew: 'אבא' },
-            { english: 'The', hebrew: 'ה\' הידיעה (ה-)' },
-            { english: 'on', hebrew: 'על' }
+            { english: 'address', hebrew: 'כתובת' },
+            { english: 'art', hebrew: 'אמנות' },
+            { english: 'bird', hebrew: 'ציפור' },
+            { english: 'board', hebrew: 'לוח' },
+            { english: 'book', hebrew: 'ספר' },
+            { english: 'brother', hebrew: 'אח' },
+            { english: 'chair', hebrew: 'כיסא' },
+            { english: 'class', hebrew: 'כיתה' },
+            { english: 'computer', hebrew: 'מחשב' },
+            { english: 'day', hebrew: 'יום' },
+            { english: 'English', hebrew: 'אנגלית' },
+            { english: 'eraser', hebrew: 'מחק' },
+            { english: 'family', hebrew: 'משפחה' },
+            { english: 'favorite', hebrew: 'מועדף, אהוב' },
+            { english: 'fly', hebrew: 'לטוס, לעוף' },
+            { english: 'food', hebrew: 'אוכל' },
+            { english: 'friend', hebrew: 'חבר' },
+            { english: 'grade', hebrew: 'ציון, שכבה' },
+            { english: 'happy', hebrew: 'שמח' },
+            { english: 'homework', hebrew: 'שיעורי בית' },
+            { english: 'house', hebrew: 'בית' },
+            { english: 'learn', hebrew: 'ללמוד' },
+            { english: 'lesson', hebrew: 'שיעור' },
+            { english: 'lunch', hebrew: 'ארוחת צהריים' },
+            { english: 'math', hebrew: 'מתמטיקה, חשבון' },
+            { english: 'me', hebrew: 'אותי, לי' },
+            { english: 'meet', hebrew: 'לפגוש' },
+            { english: 'music', hebrew: 'מוזיקה' },
+            { english: 'need', hebrew: 'צריך' },
+            { english: 'new', hebrew: 'חדש' },
+            { english: 'nice', hebrew: 'נחמד, יפה' },
+            { english: 'notebook', hebrew: 'מחברת' },
+            { english: 'paper', hebrew: 'נייר' },
+            { english: 'pencil', hebrew: 'עיפרון' },
+            { english: 'phone number', hebrew: 'מספר טלפון' },
+            { english: 'please', hebrew: 'בבקשה' },
+            { english: 'pupil', hebrew: 'תלמיד' },
+            { english: 'school', hebrew: 'בית ספר' },
+            { english: 'see', hebrew: 'לראות' },
+            { english: 'sister', hebrew: 'אחות' },
+            { english: 'sports', hebrew: 'ספורט' },
+            { english: 'talk', hebrew: 'לדבר' },
+            { english: 'teacher', hebrew: 'מורה' },
+            { english: 'thanks', hebrew: 'תודה' },
+            { english: 'town', hebrew: 'עיר, עיירה' },
+            { english: 'want', hebrew: 'לרצות' },
+            { english: 'week', hebrew: 'שבוע' },
+            { english: 'write', hebrew: 'לכתוב' }
         ];
 
         /* -------------------------------------------------------------
@@ -659,169 +679,158 @@
         ];
 
         /* -------------------------------------------------------------
-           MODE 5: 100 GRADE-4 SENTENCES FOR WHITEBOARD VOCABULARY
+           MODE 5: 100 GRADE-4 SENTENCES FOR ALL 48 CHECK-YOUR-WORDS
         ------------------------------------------------------------- */
         const SENTENCES_DATABASE = [
-            // I have (5 sentences)
-            { sentence: "___ a red bag.", target: "I have", full: "I have a red bag.", translation: "___ תיק אדום." },
-            { sentence: "___ a big dog.", target: "I have", full: "I have a big dog.", translation: "___ כלב גדול." },
-            { sentence: "___ ten eggs.", target: "I have", full: "I have ten eggs.", translation: "___ עשר ביצים." },
-            { sentence: "___ a nice gift.", target: "I have", full: "I have a nice gift.", translation: "___ מתנה יפה." },
-            { sentence: "___ a lamp on my desk.", target: "I have", full: "I have a lamp on my desk.", translation: "___ מנורה על השולחן שלי." },
-
-            // I like (5 sentences)
-            { sentence: "___ cold milk.", target: "I like", full: "I like cold milk.", translation: "___ חלב קר." },
-            { sentence: "___ my big bed.", target: "I like", full: "I like my big bed.", translation: "___ את המיטה הגדולה שלי." },
-            { sentence: "___ the red hat.", target: "I like", full: "I like the red hat.", translation: "___ את הכובע האדום." },
-            { sentence: "___ my dad.", target: "I like", full: "I like my dad.", translation: "___ את אבא שלי." },
-            { sentence: "___ the little cat.", target: "I like", full: "I like the little cat.", translation: "___ את החתול הקטן." },
-
-            // I want (5 sentences)
-            { sentence: "___ a cup of milk.", target: "I want", full: "I want a cup of milk.", translation: "___ כוס חלב." },
-            { sentence: "___ a big gift.", target: "I want", full: "I want a big gift.", translation: "___ מתנה גדולה." },
-            { sentence: "___ a new bag.", target: "I want", full: "I want a new bag.", translation: "___ תיק חדש." },
-            { sentence: "___ a red lamp.", target: "I want", full: "I want a red lamp.", translation: "___ מנורה אדומה." },
-            { sentence: "___ to sit on the sofa.", target: "I want", full: "I want to sit on the sofa.", translation: "___ לשבת על הספה." },
-
-            // I can (5 sentences)
-            { sentence: "___ sing a song.", target: "I can", full: "I can sing a song.", translation: "___ לשיר שיר." },
-            { sentence: "___ jump on one leg.", target: "I can", full: "I can jump on one leg.", translation: "___ לקפוץ על רגל אחת." },
-            { sentence: "___ count to ten.", target: "I can", full: "I can count to ten.", translation: "___ לספור עד עשר." },
-            { sentence: "___ help my dad.", target: "I can", full: "I can help my dad.", translation: "___ לעזור לאבא שלי." },
-            { sentence: "___ see the hen.", target: "I can", full: "I can see the hen.", translation: "___ לראות את התרנגולת." },
-
-            // bag (4 sentences)
-            { sentence: "My books are in my ___.", target: "bag", full: "My books are in my bag.", translation: "הספרים שלי בתוך ה___ שלי." },
-            { sentence: "Dad has a big ___.", target: "bag", full: "Dad has a big bag.", translation: "לאבא יש ___ גדול." },
-            { sentence: "The red ___ is on the bed.", target: "bag", full: "The red bag is on the bed.", translation: "ה___ האדום על המיטה." },
-            { sentence: "I have a new school ___.", target: "bag", full: "I have a new school bag.", translation: "יש לי ___ בית ספר חדש." },
-
-            // lamp (4 sentences)
-            { sentence: "The ___ is on the table.", target: "lamp", full: "The lamp is on the table.", translation: "ה___ על השולחן." },
-            { sentence: "I have a small ___.", target: "lamp", full: "I have a small lamp.", translation: "יש לי ___ קטנה." },
-            { sentence: "The ___ is near the sofa.", target: "lamp", full: "The lamp is near the sofa.", translation: "ה___ ליד הספה." },
-            { sentence: "Look at the red ___.", target: "lamp", full: "Look at the red lamp.", translation: "תסתכל על ה___ האדומה." },
-
-            // ten (4 sentences)
-            { sentence: "I have ___ fingers.", target: "ten", full: "I have ten fingers.", translation: "יש לי ___ אצבעות." },
-            { sentence: "The hen has ___ eggs.", target: "ten", full: "The hen has ten eggs.", translation: "לתרנגולת יש ___ ביצים." },
-            { sentence: "I can see ___ dogs.", target: "ten", full: "I can see ten dogs.", translation: "אני יכול לראות ___ כלבים." },
-            { sentence: "Dan is ___ years old.", target: "ten", full: "Dan is ten years old.", translation: "דן בן ___." },
-
-            // gift (4 sentences)
-            { sentence: "This ___ is for Dad.", target: "gift", full: "This gift is for Dad.", translation: "ה___ הזאת היא בשביל אבא." },
-            { sentence: "I have a big ___ for you.", target: "gift", full: "I have a big gift for you.", translation: "יש לי ___ גדולה בשבילך." },
-            { sentence: "The ___ is on the bed.", target: "gift", full: "The gift is on the bed.", translation: "ה___ נמצאת על המיטה." },
-            { sentence: "I like my birthday ___.", target: "gift", full: "I like my birthday gift.", translation: "אני אוהב את ___ יום ההולדת שלי." },
-
-            // hen (4 sentences)
-            { sentence: "The ___ is on the farm.", target: "hen", full: "The hen is on the farm.", translation: "ה___ נמצאת בחווה." },
-            { sentence: "A red ___ has eggs.", target: "hen", full: "A red hen has eggs.", translation: "ל___ אדומה יש ביצים." },
-            { sentence: "The ___ is on the mat.", target: "hen", full: "The hen is on the mat.", translation: "ה___ על השטיחון." },
-            { sentence: "I can see a fat ___.", target: "hen", full: "I can see a fat hen.", translation: "אני יכול לראות ___ שמנה." },
-
-            // mat (4 sentences)
-            { sentence: "The cat is on the ___.", target: "mat", full: "The cat is on the mat.", translation: "החתול על ה___." },
-            { sentence: "The dog sits on the ___.", target: "mat", full: "The dog sits on the mat.", translation: "הכלב יושב על ה___." },
-            { sentence: "I have a big ___ in my room.", target: "mat", full: "I have a big mat in my room.", translation: "יש לי ___ גדול בחדר שלי." },
-            { sentence: "My hat is on the ___.", target: "mat", full: "My hat is on the mat.", translation: "הכובע שלי על ה___." },
-
-            // red (4 sentences)
-            { sentence: "I have a ___ hat.", target: "red", full: "I have a red hat.", translation: "יש לי כובע ___." },
-            { sentence: "The apple is ___.", target: "red", full: "The apple is red.", translation: "התפוח הוא ___." },
-            { sentence: "I like the ___ sofa.", target: "red", full: "I like the red sofa.", translation: "אני אוהב את הספה ה___." },
-            { sentence: "Dad has a ___ bag.", target: "red", full: "Dad has a red bag.", translation: "לאבא יש תיק ___." },
-
-            // has (4 sentences)
-            { sentence: "Dad ___ a big dog.", target: "has", full: "Dad has a big dog.", translation: "לאבא ___ כלב גדול." },
-            { sentence: "The cat ___ a long tail.", target: "has", full: "The cat has a long tail.", translation: "לחתול ___ זנב ארוך." },
-            { sentence: "The hen ___ ten eggs.", target: "has", full: "The hen has ten eggs.", translation: "לתרנגולת ___ עשר ביצים." },
-            { sentence: "She ___ a red hat.", target: "has", full: "She has a red hat.", translation: "לה ___ כובע אדום." },
-
-            // cat (4 sentences)
-            { sentence: "The ___ drinks milk.", target: "cat", full: "The cat drinks milk.", translation: "ה___ שותה חלב." },
-            { sentence: "My ___ is on the sofa.", target: "cat", full: "My cat is on the sofa.", translation: "ה___ שלי על הספה." },
-            { sentence: "I have a small ___.", target: "cat", full: "I have a small cat.", translation: "יש לי ___ קטן." },
-            { sentence: "The ___ is on the mat.", target: "cat", full: "The cat is on the mat.", translation: "ה___ על השטיחון." },
-
-            // sofa (4 sentences)
-            { sentence: "Dad sits on the ___.", target: "sofa", full: "Dad sits on the sofa.", translation: "אבא יושב על ה___." },
-            { sentence: "The dog is on the ___.", target: "sofa", full: "The dog is on the sofa.", translation: "הכלב על ה___." },
-            { sentence: "We have a big ___.", target: "sofa", full: "We have a big sofa.", translation: "יש לנו ___ גדולה." },
-            { sentence: "My bag is on the ___.", target: "sofa", full: "My bag is on the sofa.", translation: "התיק שלי על ה___." },
-
-            // hat (4 sentences)
-            { sentence: "Dad has a big ___.", target: "hat", full: "Dad has a big hat.", translation: "לאבא יש ___ גדול." },
-            { sentence: "The ___ is on my head.", target: "hat", full: "The hat is on my head.", translation: "ה___ על הראש שלי." },
-            { sentence: "I want a red ___.", target: "hat", full: "I want a red hat.", translation: "אני רוצה ___ אדום." },
-            { sentence: "The cat is in the ___.", target: "hat", full: "The cat is in the hat.", translation: "החתול בתוך ה___." },
-
-            // sad (4 sentences)
-            { sentence: "The boy is ___.", target: "sad", full: "The boy is sad.", translation: "הילד ___." },
-            { sentence: "Do not be ___.", target: "sad", full: "Do not be sad.", translation: "אל תהיה ___." },
-            { sentence: "My dog is ___ today.", target: "sad", full: "My dog is sad today.", translation: "הכלב שלי ___ היום." },
-            { sentence: "She has a ___ face.", target: "sad", full: "She has a sad face.", translation: "יש לה פרצוף ___." },
-
-            // eggs (4 sentences)
-            { sentence: "I eat ___ in the morning.", target: "eggs", full: "I eat eggs in the morning.", translation: "אני אוכל ___ בבוקר." },
-            { sentence: "The hen has ten ___.", target: "eggs", full: "The hen has ten eggs.", translation: "לתרנגולת יש עשר ___." },
-            { sentence: "I want two ___.", target: "eggs", full: "I want two eggs.", translation: "אני רוצה שתי ___." },
-            { sentence: "The ___ are in the bag.", target: "eggs", full: "The eggs are in the bag.", translation: "ה___ נמצאות בתוך התיק." },
-
-            // dog (4 sentences)
-            { sentence: "The ___ is on the bed.", target: "dog", full: "The dog is on the bed.", translation: "ה___ על המיטה." },
-            { sentence: "I have a big ___.", target: "dog", full: "I have a big dog.", translation: "יש לי ___ גדול." },
-            { sentence: "My ___ can run fast.", target: "dog", full: "My dog can run fast.", translation: "ה___ שלי יכול לרוץ מהר." },
-            { sentence: "Dad likes the little ___.", target: "dog", full: "Dad likes the little dog.", translation: "אבא אוהב את ה___ הקטן." },
-
-            // bed (4 sentences)
-            { sentence: "I sleep in my ___.", target: "bed", full: "I sleep in my bed.", translation: "אני ישן ב___ שלי." },
-            { sentence: "The cat is on the ___.", target: "bed", full: "The cat is on the bed.", translation: "החתול על ה___." },
-            { sentence: "I have a big ___.", target: "bed", full: "I have a big bed.", translation: "יש לי ___ גדולה." },
-            { sentence: "My bag is near the ___.", target: "bed", full: "My bag is near the bed.", translation: "התיק שלי ליד ה___." },
-
-            // leg (4 sentences)
-            { sentence: "The dog has a hurt ___.", target: "leg", full: "The dog has a hurt leg.", translation: "לכלב יש ___ כואבת." },
-            { sentence: "I can stand on one ___.", target: "leg", full: "I can stand on one leg.", translation: "אני יכול לעמוד על ___ אחת." },
-            { sentence: "The table has a red ___.", target: "leg", full: "The table has a red leg.", translation: "לשולחן יש ___ אדומה." },
-            { sentence: "My ___ is long.", target: "leg", full: "My leg is long.", translation: "ה___ שלי ארוכה." },
-
-            // sing (4 sentences)
-            { sentence: "I can ___ a nice song.", target: "sing", full: "I can sing a nice song.", translation: "אני יכול ___ שיר יפה." },
-            { sentence: "We ___ at school.", target: "sing", full: "We sing at school.", translation: "אנחנו ___ בבית הספר." },
-            { sentence: "I like to ___ with Dad.", target: "sing", full: "I like to sing with Dad.", translation: "אני אוהב ___ עם אבא." },
-            { sentence: "The birds ___ in the tree.", target: "sing", full: "The birds sing in the tree.", translation: "הציפורים ___ על העץ." },
-
-            // big (4 sentences)
-            { sentence: "Dad has a ___ dog.", target: "big", full: "Dad has a big dog.", translation: "לאבא יש כלב ___." },
-            { sentence: "I want a ___ gift.", target: "big", full: "I want a big gift.", translation: "אני רוצה מתנה ___." },
-            { sentence: "The sofa is very ___.", target: "big", full: "The sofa is very big.", translation: "הספה מאוד ___." },
-            { sentence: "I have a ___ red bag.", target: "big", full: "I have a big red bag.", translation: "יש לי תיק אדום ___." },
-
-            // milk (4 sentences)
-            { sentence: "The cat likes ___.", target: "milk", full: "The cat likes milk.", translation: "החתול אוהב ___." },
-            { sentence: "I want cold ___.", target: "milk", full: "I want cold milk.", translation: "אני רוצה ___ קר." },
-            { sentence: "The ___ is in the cup.", target: "milk", full: "The milk is in the cup.", translation: "ה___ נמצא בכוס." },
-            { sentence: "Dad drinks ___ in the morning.", target: "milk", full: "Dad drinks milk in the morning.", translation: "אבא שותה ___ בבוקר." },
-
-            // dad (4 sentences)
-            { sentence: "My ___ has a red car.", target: "dad", full: "My dad has a red car.", translation: "ל___ שלי יש מכונית אדומה." },
-            { sentence: "I love my ___.", target: "dad", full: "I love my dad.", translation: "אני אוהב את ___ שלי." },
-            { sentence: "___ is on the sofa.", target: "dad", full: "Dad is on the sofa.", translation: "___ על הספה." },
-            { sentence: "I have a gift for ___.", target: "dad", full: "I have a gift for dad.", translation: "יש לי מתנה בשביל ___." },
-
-            // The (3 sentences)
-            { sentence: "___ cat is on the mat.", target: "The", full: "The cat is on the mat.", translation: "___חתול על השטיחון." },
-            { sentence: "___ dog is big.", target: "The", full: "The dog is big.", translation: "___כלב גדול." },
-            { sentence: "___ lamp is red.", target: "The", full: "The lamp is red.", translation: "___מנורה אדומה." },
-
-            // on (3 sentences)
-            { sentence: "The cat is ___ the bed.", target: "on", full: "The cat is on the bed.", translation: "החתול נמצא ___ המיטה." },
-            { sentence: "The lamp is ___ the desk.", target: "on", full: "The lamp is on the desk.", translation: "המנורה נמצאת ___ השולחן." },
-            { sentence: "Dad sits ___ the sofa.", target: "on", full: "Dad sits on the sofa.", translation: "אבא יושב ___ הספה." }
+            // 1. address (2)
+            { sentence: "What is your home ___?", target: "address", full: "What is your home address?" },
+            { sentence: "Write your name and ___ here.", target: "address", full: "Write your name and address here." },
+            // 2. art (2)
+            { sentence: "I like to draw in my ___ lesson.", target: "art", full: "I like to draw in my art lesson." },
+            { sentence: "My favorite subject at school is ___.", target: "art", full: "My favorite subject at school is art." },
+            // 3. bird (2)
+            { sentence: "A small blue ___ is in the tree.", target: "bird", full: "A small blue bird is in the tree." },
+            { sentence: "Look! The ___ can fly high.", target: "bird", full: "Look! The bird can fly high." },
+            // 4. board (2)
+            { sentence: "The teacher writes on the ___.", target: "board", full: "The teacher writes on the board." },
+            { sentence: "Please look at the ___ in class.", target: "board", full: "Please look at the board in class." },
+            // 5. book (3)
+            { sentence: "Open your English ___ on page ten.", target: "book", full: "Open your English book on page ten." },
+            { sentence: "I read a good ___ every day.", target: "book", full: "I read a good book every day." },
+            { sentence: "My ___ is in my school bag.", target: "book", full: "My book is in my school bag." },
+            // 6. brother (2)
+            { sentence: "My little ___ is six years old.", target: "brother", full: "My little brother is six years old." },
+            { sentence: "I play ball with my ___.", target: "brother", full: "I play ball with my brother." },
+            // 7. chair (2)
+            { sentence: "Please sit on your ___.", target: "chair", full: "Please sit on your chair." },
+            { sentence: "My bag is on the ___.", target: "chair", full: "My bag is on the chair." },
+            // 8. class (2)
+            { sentence: "We have twenty pupils in our ___.", target: "class", full: "We have twenty pupils in our class." },
+            { sentence: "Be quiet in ___ please.", target: "class", full: "Be quiet in class please." },
+            // 9. computer (2)
+            { sentence: "I play games on my ___.", target: "computer", full: "I play games on my computer." },
+            { sentence: "We have a new ___ at home.", target: "computer", full: "We have a new computer at home." },
+            // 10. day (2)
+            { sentence: "Sunday is the first ___ of the week.", target: "day", full: "Sunday is the first day of the week." },
+            { sentence: "Have a nice ___ at school!", target: "day", full: "Have a nice day at school!" },
+            // 11. English (3)
+            { sentence: "We speak and read ___ in class.", target: "English", full: "We speak and read English in class." },
+            { sentence: "I like my ___ teacher.", target: "English", full: "I like my English teacher." },
+            { sentence: "Can you write your name in ___?", target: "English", full: "Can you write your name in English?" },
+            // 12. eraser (2)
+            { sentence: "I need an ___ to fix my mistake.", target: "eraser", full: "I need an eraser to fix my mistake." },
+            { sentence: "My pencil and ___ are on the desk.", target: "eraser", full: "My pencil and eraser are on the desk." },
+            // 13. family (2)
+            { sentence: "I love my mom, dad, and ___.", target: "family", full: "I love my mom, dad, and family." },
+            { sentence: "We have lunch with our ___.", target: "family", full: "We have lunch with our family." },
+            // 14. favorite (2)
+            { sentence: "Blue is my ___ color.", target: "favorite", full: "Blue is my favorite color." },
+            { sentence: "Pizza is my ___ food.", target: "favorite", full: "Pizza is my favorite food." },
+            // 15. fly (2)
+            { sentence: "Birds can ___ in the sky.", target: "fly", full: "Birds can fly in the sky." },
+            { sentence: "A dog cannot ___.", target: "fly", full: "A dog cannot fly." },
+            // 16. food (2)
+            { sentence: "Apples and bananas are healthy ___.", target: "food", full: "Apples and bananas are healthy food." },
+            { sentence: "We eat good ___ at lunch.", target: "food", full: "We eat good food at lunch." },
+            // 17. friend (2)
+            { sentence: "Dan is my best ___ at school.", target: "friend", full: "Dan is my best friend at school." },
+            { sentence: "I like to play with my ___.", target: "friend", full: "I like to play with my friend." },
+            // 18. grade (2)
+            { sentence: "I am a pupil in the fourth ___.", target: "grade", full: "I am a pupil in the fourth grade." },
+            { sentence: "She got a good ___ in math.", target: "grade", full: "She got a good grade in math." },
+            // 19. happy (2)
+            { sentence: "I am very ___ on my birthday.", target: "happy", full: "I am very happy on my birthday." },
+            { sentence: "She has a big ___ smile.", target: "happy", full: "She has a big happy smile." },
+            // 20. homework (2)
+            { sentence: "I do my ___ after school.", target: "homework", full: "I do my homework after school." },
+            { sentence: "We have English ___ today.", target: "homework", full: "We have English homework today." },
+            // 21. house (2)
+            { sentence: "We live in a big white ___.", target: "house", full: "We live in a big white house." },
+            { sentence: "Come to my ___ to play today.", target: "house", full: "Come to my house to play today." },
+            // 22. learn (2)
+            { sentence: "We ___ new words every week.", target: "learn", full: "We learn new words every week." },
+            { sentence: "Pupils go to school to ___.", target: "learn", full: "Pupils go to school to learn." },
+            // 23. lesson (2)
+            { sentence: "Our math ___ starts at eight o'clock.", target: "lesson", full: "Our math lesson starts at eight o'clock." },
+            { sentence: "We sing songs in the music ___.", target: "lesson", full: "We sing songs in the music lesson." },
+            // 24. lunch (2)
+            { sentence: "I eat a sandwich for ___.", target: "lunch", full: "I eat a sandwich for lunch." },
+            { sentence: "We have ___ at one o'clock.", target: "lunch", full: "We have lunch at one o'clock." },
+            // 25. math (2)
+            { sentence: "We learn numbers in ___ class.", target: "math", full: "We learn numbers in math class." },
+            { sentence: "Two plus two is easy ___.", target: "math", full: "Two plus two is easy math." },
+            // 26. me (2)
+            { sentence: "Please give ___ the red pencil.", target: "me", full: "Please give me the red pencil." },
+            { sentence: "Come and sit near ___.", target: "me", full: "Come and sit near me." },
+            // 27. meet (2)
+            { sentence: "Nice to ___ you!", target: "meet", full: "Nice to meet you!" },
+            { sentence: "I ___ my friends at the park.", target: "meet", full: "I meet my friends at the park." },
+            // 28. music (2)
+            { sentence: "I like to listen to happy ___.", target: "music", full: "I like to listen to happy music." },
+            { sentence: "We dance and sing in ___ class.", target: "music", full: "We dance and sing in music class." },
+            // 29. need (2)
+            { sentence: "I ___ a pencil to write.", target: "need", full: "I need a pencil to write." },
+            { sentence: "We ___ water every day.", target: "need", full: "We need water every day." },
+            // 30. new (2)
+            { sentence: "I have a ___ school bag.", target: "new", full: "I have a new school bag." },
+            { sentence: "This is my ___ friend Gal.", target: "new", full: "This is my new friend Gal." },
+            // 31. nice (2)
+            { sentence: "Our teacher is very ___.", target: "nice", full: "Our teacher is very nice." },
+            { sentence: "You have a ___ red hat.", target: "nice", full: "You have a nice red hat." },
+            // 32. notebook (2)
+            { sentence: "Write the words in your ___.", target: "notebook", full: "Write the words in your notebook." },
+            { sentence: "I have a blue ___ for English.", target: "notebook", full: "I have a blue notebook for English." },
+            // 33. paper (2)
+            { sentence: "Draw a cat on the white ___.", target: "paper", full: "Draw a cat on the white paper." },
+            { sentence: "I need a piece of ___ please.", target: "paper", full: "I need a piece of paper please." },
+            // 34. pencil (2)
+            { sentence: "I write with a sharp ___.", target: "pencil", full: "I write with a sharp pencil." },
+            { sentence: "My yellow ___ is on the desk.", target: "pencil", full: "My yellow pencil is on the desk." },
+            // 35. phone number (2)
+            { sentence: "What is your ___?", target: "phone number", full: "What is your phone number?" },
+            { sentence: "My mom's ___ is 050-1234567.", target: "phone number", full: "My mom's phone number is 050-1234567." },
+            // 36. please (2)
+            { sentence: "Open the door, ___.", target: "please", full: "Open the door, please." },
+            { sentence: "Can I have some water, ___?", target: "please", full: "Can I have some water, please?" },
+            // 37. pupil (2)
+            { sentence: "Maya is a good ___ in my class.", target: "pupil", full: "Maya is a good pupil in my class." },
+            { sentence: "Every ___ has a desk and a chair.", target: "pupil", full: "Every pupil has a desk and a chair." },
+            // 38. school (2)
+            { sentence: "I walk to ___ every morning.", target: "school", full: "I walk to school every morning." },
+            { sentence: "Our ___ is big and nice.", target: "school", full: "Our school is big and nice." },
+            // 39. see (2)
+            { sentence: "I can ___ a bird on the tree.", target: "see", full: "I can see a bird on the tree." },
+            { sentence: "___ you tomorrow at school!", target: "see", full: "See you tomorrow at school!" },
+            // 40. sister (2)
+            { sentence: "My big ___ helps me with homework.", target: "sister", full: "My big sister helps me with homework." },
+            { sentence: "I have one brother and one ___.", target: "sister", full: "I have one brother and one sister." },
+            // 41. sports (2)
+            { sentence: "Football and basketball are ___.", target: "sports", full: "Football and basketball are sports." },
+            { sentence: "I like to run in ___ class.", target: "sports", full: "I like to run in sports class." },
+            // 42. talk (2)
+            { sentence: "I ___ to my friend on the phone.", target: "talk", full: "I talk to my friend on the phone." },
+            { sentence: "Do not ___ when the teacher speaks.", target: "talk", full: "Do not talk when the teacher speaks." },
+            // 43. teacher (2)
+            { sentence: "Our ___ helps us read English.", target: "teacher", full: "Our teacher helps us read English." },
+            { sentence: "Good morning, ___!", target: "teacher", full: "Good morning, teacher!" },
+            // 44. thanks (2)
+            { sentence: "___ for the nice gift!", target: "thanks", full: "Thanks for the nice gift!" },
+            { sentence: "You are a good friend, ___.", target: "thanks", full: "You are a good friend, thanks." },
+            // 45. town (2)
+            { sentence: "We live in a small ___.", target: "town", full: "We live in a small town." },
+            { sentence: "There is a big park in our ___.", target: "town", full: "There is a big park in our town." },
+            // 46. want (2)
+            { sentence: "I ___ to eat an apple.", target: "want", full: "I want to eat an apple." },
+            { sentence: "Do you ___ to play with me?", target: "want", full: "Do you want to play with me?" },
+            // 47. week (2)
+            { sentence: "There are seven days in a ___.", target: "week", full: "There are seven days in a week." },
+            { sentence: "We have English four times a ___.", target: "week", full: "We have English four times a week." },
+            // 48. write (2)
+            { sentence: "Please ___ your name on the paper.", target: "write", full: "Please write your name on the paper." },
+            { sentence: "I can read and ___ in English.", target: "write", full: "I can read and write in English." }
         ];
 
-        const STORAGE_KEY = 'milon_custom_vocabulary_v3';
+        const STORAGE_KEY = 'milon_custom_vocabulary_v4_48words';
         let vocabulary = [];
 
         // Application State
@@ -1730,7 +1739,7 @@
         }
 
         function restoreDefaultWords() {
-            if (confirm('האם ברצונך לאפס את המאגר לרשימת המילים החדשה מהלוח (26 מילים וביטויים)?')) {
+            if (confirm('האם ברצונך לאפס את המאגר לרשימת 48 המילים מהחוברת (Check Your Words)?')) {
                 vocabulary = JSON.parse(JSON.stringify(DEFAULT_WORDS));
                 saveVocabulary();
                 renderAdminWordList();
