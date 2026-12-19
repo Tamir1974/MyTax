@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>יאיר או לא יאיר? 🎯</title>
+  <title>כמה מכירים את נוגה? 🎯</title>
   <style>
     :root {
       --bg: #0f111a;
@@ -16,398 +16,134 @@
       --accent-no: #f43f5e;
       --radius: 18px;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Heebo", sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+      -webkit-tap-highlight-color: transparent; }
     body {
       background: radial-gradient(circle at top, #1e1b4b 0%, #0f111a 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 16px;
     }
-
-    .container {
-      width: 100%;
-      max-width: 520px;
-      position: relative;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-      cursor: pointer;
-      user-select: none;
-    }
-
+    .container { width: 100%; max-width: 520px; position: relative; }
+    header { text-align: center; margin-bottom: 20px; cursor: pointer; user-select: none; }
     header h1 {
-      font-size: 2rem;
-      font-weight: 800;
+      font-size: 2rem; font-weight: 800;
       background: linear-gradient(135deg, #a5b4fc, #f43f5e, #fbbf24);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
     }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
+    header p { color: var(--text-muted); font-size: 0.95rem; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 26px 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .hidden { display: none !important; }
+    .input-group { margin-bottom: 18px; text-align: right; }
+    .input-group label { display: block; margin-bottom: 8px; font-size: 0.95rem; color: var(--text-muted); }
+    .input-group input { width: 100%; padding: 14px 16px; background: #111422;
+      border: 1.5px solid var(--card-border); border-radius: 12px; color: #fff;
+      font-size: 1.1rem; outline: none; text-align: right; }
+    .btn { display: block; width: 100%; padding: 15px; border: none; border-radius: 14px;
+      font-size: 1.1rem; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; }
+    .btn-primary:active { transform: scale(0.98); }
+    .progress-bar { width: 100%; height: 8px; background: #111422; border-radius: 999px;
+      margin-bottom: 18px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #ec4899);
+      width: 0%; transition: width 0.3s ease; }
+    .question-badge { font-size: 0.85rem; font-weight: 700; color: #818cf8;
+      background: rgba(99,102,241,0.15); padding: 4px 12px; border-radius: 999px;
+      display: inline-block; margin-bottom: 15px; }
+    .question-text { font-size: 1.3rem; font-weight: 700; line-height: 1.5; margin-bottom: 22px;
+      min-height: 70px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .btn-option {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 14px 16px; border-radius: 14px; font-size: 1.05rem; font-weight: 700;
+      text-align: right; cursor: pointer; color: #e2e8f0;
+      background: #111422; border: 2px solid var(--card-border); transition: all 0.15s;
     }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 26px 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .input-group {
-      margin-bottom: 18px;
-      text-align: right;
-    }
-
-    .input-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 14px 16px;
-      background: #111422;
-      border: 1.5px solid var(--card-border);
-      border-radius: 12px;
-      color: #fff;
-      font-size: 1.1rem;
-      outline: none;
-      text-align: right;
-    }
-
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      color: #fff;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: #111422;
-      border-radius: 999px;
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #6366f1, #ec4899);
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-
-    .question-badge {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #818cf8;
-      background: rgba(99, 102, 241, 0.15);
-      padding: 4px 12px;
-      border-radius: 999px;
-      display: inline-block;
-      margin-bottom: 15px;
-    }
-
-    .question-text {
-      font-size: 1.3rem;
-      font-weight: 700;
-      line-height: 1.5;
-      margin-bottom: 26px;
-      min-height: 80px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .actions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .btn-vote {
-      padding: 20px 10px;
-      border-radius: 16px;
-      font-size: 1.1rem;
-      font-weight: 800;
-      border: 2px solid transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .btn-vote:active {
-      transform: scale(0.95);
-    }
-
-    .btn-yes {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #34d399;
-    }
-
-    .btn-no {
-      background: rgba(244, 63, 94, 0.15);
-      border-color: rgba(244, 63, 94, 0.4);
-      color: #fb7185;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
-    }
-
-    .modal-card {
-      background: #171b29;
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 650px;
-      padding: 22px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    /* Admin Styles */
-    .admin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--card-border);
-    }
-
-    .q-summary-card {
-      background: #111422;
-      border: 1px solid #23283c;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      text-align: right;
-    }
-
-    .q-summary-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #e2e8f0;
-      line-height: 1.4;
-    }
-
-    .q-stats-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 6px 12px;
-      border-radius: 8px;
-    }
-
-    .correct-selector {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-top: 6px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    .choice-btn {
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      border: 1px solid var(--card-border);
-      background: #1a1e2e;
-      color: #fff;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .choice-btn.selected-yes {
-      background: var(--accent-yes);
-      border-color: var(--accent-yes);
-      color: #000;
-      font-weight: bold;
-    }
-
-    .choice-btn.selected-no {
-      background: var(--accent-no);
-      border-color: var(--accent-no);
-      color: #fff;
-      font-weight: bold;
-    }
-
-    .leaderboard-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.9rem;
-      direction: rtl;
-    }
-
-    .leaderboard-table th, .leaderboard-table td {
-      padding: 10px;
-      border-bottom: 1px solid #23283c;
-    }
-
-    .leaderboard-table th {
-      color: var(--text-muted);
-      text-align: right;
-    }
-
-    .leaderboard-table td:nth-child(1) {
-      text-align: right;
-    }
-
-    .leaderboard-table td:nth-child(2),
-    .leaderboard-table td:nth-child(3) {
-      text-align: center;
-    }
-
-    .score-badge {
-      font-weight: bold;
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.15);
-      padding: 3px 10px;
-      border-radius: 6px;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 0.85rem;
-      color: #4b5563;
-    }
+    .btn-option:active { transform: scale(0.97); border-color: var(--primary); background: rgba(99,102,241,0.15); }
+    .opt-letter { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(99,102,241,0.2); color: #a5b4fc; display: flex;
+      align-items: center; justify-content: center; font-weight: 800; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex;
+      align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-card { background: #171b29; border: 1px solid var(--card-border); border-radius: var(--radius);
+      width: 100%; max-width: 650px; padding: 22px; max-height: 90vh; overflow-y: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); }
+    .q-summary-card { background: #111422; border: 1px solid #23283c; border-radius: 12px;
+      padding: 14px; margin-bottom: 12px; text-align: right; }
+    .q-summary-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; line-height: 1.4; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.88rem; padding: 7px 10px; border-radius: 8px; margin-bottom: 6px;
+      background: rgba(255,255,255,0.03); border: 1px solid transparent; cursor: pointer; }
+    .opt-row.is-correct { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.6); }
+    .opt-row .count { color: #fbbf24; font-weight: bold; white-space: nowrap; }
+    .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .leaderboard-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; direction: rtl; }
+    .leaderboard-table th, .leaderboard-table td { padding: 10px; border-bottom: 1px solid #23283c; }
+    .leaderboard-table th { color: var(--text-muted); text-align: right; }
+    .leaderboard-table td:nth-child(1) { text-align: right; }
+    .leaderboard-table td:nth-child(2), .leaderboard-table td:nth-child(3) { text-align: center; }
+    .score-badge { font-weight: bold; color: #fbbf24; background: rgba(251,191,36,0.15);
+      padding: 3px 10px; border-radius: 6px; }
+    footer { text-align: center; margin-top: 24px; font-size: 0.85rem; color: #4b5563; }
   </style>
 </head>
 <body>
 
   <div class="container">
     <header id="mainHeader">
-      <h1 id="logoTitle">🎯 יאיר או לא יאיר?</h1>
+      <h1 id="logoTitle">🎯 כמה מכירים את נוגה?</h1>
       <p>שאלון ההיכרות הרשמי</p>
     </header>
 
-    <!-- Start View -->
     <div id="startScreen" class="card">
       <div class="input-group">
         <label for="userName">מה השם שלך? (אפשר גם כינוי)</label>
         <input type="text" id="userName" placeholder="הכנס שם...">
       </div>
-      <button class="btn btn-primary" onclick="startQuiz()">בואו נתחיל להצביע! 🚀</button>
+      <button class="btn btn-primary" onclick="startQuiz()">בואו נתחיל! 🚀</button>
     </div>
 
-    <!-- Quiz Screen -->
     <div id="quizScreen" class="card hidden">
-      <div class="progress-bar">
-        <div id="progressFill" class="progress-fill"></div>
-      </div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
       <div class="question-badge" id="questionCounter">שאלה 1 מתוך 10</div>
       <div class="question-text" id="questionText">טוען שאלה...</div>
-
-      <div class="actions-grid">
-        <button class="btn-vote btn-yes" onclick="submitAnswer('יאיר')">
-          <span style="font-size: 1.8rem;">😎</span>
-          <span>יאיר לגמרי!</span>
-        </button>
-        <button class="btn-vote btn-no" onclick="submitAnswer('לא יאיר')">
-          <span style="font-size: 1.8rem;">🙅‍♂️</span>
-          <span>ממש לא יאיר</span>
-        </button>
-      </div>
+      <div class="options-list" id="optionsList"></div>
     </div>
 
-    <!-- Thank You View -->
     <div id="thankYouScreen" class="card hidden" style="text-align: center; padding: 30px 20px;">
       <div style="font-size: 3rem; margin-bottom: 10px;">✨</div>
-      <h2 id="thankYouTitle" style="font-size: 1.6rem; margin-bottom: 10px;">תודה שהצבעת!</h2>
+      <h2 id="thankYouTitle" style="font-size: 1.6rem; margin-bottom: 10px;">תודה ששיחקת!</h2>
       <p style="color: var(--text-muted); line-height: 1.6;">התשובות שלך נקלטו בהצלחה בגיליון התוצאות.<br>התוצאות והמנצחים יוצגו בסוף האירוע!</p>
       <div style="margin-top: 15px; font-size: 0.85rem; color: #34d399;">🟢 נשמר בגיליון YAIRDB</div>
     </div>
 
-    <footer>
-      <span onclick="triggerAdminLogin()" style="cursor: pointer;">🔒</span>
-    </footer>
+    <footer><span onclick="triggerAdminLogin()" style="cursor: pointer;">🔒</span></footer>
   </div>
 
-  <!-- Admin Login Modal -->
   <div id="loginModal" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width: 380px;">
       <h3 style="margin-bottom: 16px; text-align: center;">כניסת מנהל</h3>
-      <div class="input-group">
-        <input type="password" id="adminPassword" placeholder="הזן סיסמת ניהול...">
-      </div>
+      <div class="input-group"><input type="password" id="adminPassword" placeholder="הזן סיסמת ניהול..."></div>
       <button class="btn btn-primary" onclick="verifyAdminPassword()" style="margin-bottom: 10px;">כניסה</button>
       <button class="btn" onclick="closeLoginModal()" style="background: transparent; color: var(--text-muted);">ביטול</button>
     </div>
   </div>
 
-  <!-- Admin Dashboard Modal -->
   <div id="dashboardModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="admin-header">
         <h3 style="font-size: 1.25rem;">📊 סיכום תשובות ותוצאות</h3>
         <button onclick="closeDashboard()" style="background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer;">✕</button>
       </div>
-
       <div style="display: flex; gap: 10px; margin-bottom: 16px;">
         <button class="btn btn-primary" onclick="loadAdminData()" style="padding: 10px; font-size: 0.95rem;">🔄 רענן נתונים</button>
         <button class="btn" onclick="window.open(SHEET_VIEW_URL, '_blank')" style="padding: 10px; font-size: 0.95rem; background: #22c55e; color: #000; font-weight: bold;">📄 פתח גיליון Google Sheets</button>
       </div>
 
-      <h4 style="margin: 18px 0 10px 0; color: #818cf8;">1. הגדרת תשובות נכונות וסיכום הצבעות:</h4>
+      <h4 style="margin: 18px 0 10px 0; color: #818cf8;">1. סיכום הצבעות ותשובות נכונות:</h4>
+      <p class="hint" style="margin-bottom: 10px;">לחיצה על תשובה קובעת אותה כנכונה (ירוק). לחיצה נוספת מבטלת.</p>
       <div id="questionsSummaryList">טוען נתונים...</div>
 
       <h4 style="margin: 22px 0 10px 0; color: #fbbf24;">2. לוח תוצאות וציוני משתתפים:</h4>
@@ -415,7 +151,7 @@
         <thead>
           <tr>
             <th>שם משתתף</th>
-            <th style="text-align: center;">ציון נכון</th>
+            <th style="text-align: center;">ציון</th>
             <th style="text-align: center;">אחוז הצלחה</th>
           </tr>
         </thead>
@@ -431,44 +167,80 @@
     const SHEET_VIEW_URL = "https://docs.google.com/spreadsheets/d/1mJoE14Vh-m5XSIsFLMFqJYSfPXiCakbtfn8NIjlxzHA/edit?gid=0#gid=0";
     const DIRECT_CSV_URL = "https://docs.google.com/spreadsheets/d/1mJoE14Vh-m5XSIsFLMFqJYSfPXiCakbtfn8NIjlxzHA/gviz/tq?tqx=out:csv&sheet=Sheet1";
 
+    const LETTERS = ["א", "ב", "ג", "ד"];
+
+    // correct = התשובה הנכונה (ניתן לשנות גם מלוח הניהול)
     const questions = [
-      "יאיר מסוגל לשמוע פתיחת שקית חטיפים משלושה חדרים, אבל לא שומע כשקוראים לו לבוא לעזור.",
-      "יאיר כבר בדק אם בר מצווה מאפשרת להוציא רישיון נהיגה — לפחות לקורקינט.",
-      "כשהוא אומר ״אני מוכן, יוצאים״ — הוא עדיין נועל נעליים.",
-      "כשהיה קטן, יאיר רצה להיות רופא.",
-      "יאיר מאמין שלשים צלחת בכיור זה לעזור, ולהכניס למדיח זה כבר לעבוד בהתנדבות.",
-      "יאיר מסוגל לזכור סיסמה של משחק מלפני שלוש שנים, אבל לא איפה הניח את הנעליים לפני חמש דקות.",
-      "המשפט ״אני הולך לישון מוקדם ״ אצל יאיר זה פעם בשבוע.",
-      "כשיאיר מסדר את החדר, הארון נהיה קצת יותר מלא והדלת קצת יותר קשה לסגירה.",
-      "יאיר מוכן לחלוק הכול עם האחים שלו — חוץ מהמטען, החטיפים והמקום על הספה.",
-      "פעם יאיר הצליח לשכנע את ההורים שהוא יודע לבשל."
+      { q: "מה המאכל שהכי משמח את נוגה?",
+        options: ["פיצה", "סושי", "פסטה", "שניצל"], correct: "סושי" },
+      { q: "מה הצבע האהוב על נוגה?",
+        options: ["כחול", "סגול", "ורוד", "לבן"], correct: "ורוד" },
+      { q: "איזו חיה נוגה רוצה לגדל?",
+        options: ["כלב", "חתול", "ארנב", "דרקון קטנטן"], correct: "כלב" },
+      { q: "באיזה בית חולים נולדה נוגה?",
+        options: ["רמב\"ם", "בני ציון", "כרמל", "איכילוב"], correct: "בני ציון" },
+      { q: "באיזו מדינה נוגה לא ביקרה?",
+        options: ["אוסטריה", "דנמרק", "ארה\"ב", "צרפת"], correct: "צרפת" },
+      { q: "אם נוגה הייתה זוכה במיליון שקל, מה הייתה עושה?",
+        options: ["קונה חנות ממתקים", "קונה 100 גורים", "כרטיס לירח", "שומרת את הכסף בבנק"], correct: "קונה 100 גורים" },
+      // TODO: להחליף את האפשרויות (כרגע דוגמה) ולקבוע תשובה נכונה
+      { q: "איזה מאכל נוגה לא תכניס לפה אפילו?",
+        options: ["זיתים", "דג מלוח", "ברוקולי", "חצילים"], correct: null },
+      { q: "איזו המצאה מטורפת הייתה ממציאה אם הייתה מדענית?",
+        options: ["רובוט שמכין שיעורי בית בכתב היד שלה", "מכונה שהופכת ירקות לצ'יפס בלחיצת כפתור", "נעליים שמקפיצות אותה ישר לבית הספר בבוקר", "ארון שמתמלא בבגדים"],
+        correct: "רובוט שמכין שיעורי בית בכתב היד שלה" },
+      { q: "מה התפקיד שהיא הכי תתאים לו כשתהיה גדולה?",
+        options: ["טועמת גלידות ראשית במפעל ממתקים", "כוכבת טיקטוק / יוטיוב מפורסמת", "נשיאת המדינה (שתקבע שהחופש הגדול נמשך חצי שנה)", "זמרת מפורסמת"],
+        correct: "זמרת מפורסמת" },
+      { q: "איזה מקצוע מצחיק הייתה מוסיפה למערכת?",
+        options: ["הכנת סליים", "שינה למתקדמים 😴", "שפת החתולים", "טעימת ממתקים"], correct: "טעימת ממתקים" }
     ];
 
-    let correctAnswers = JSON.parse(localStorage.getItem("yair_correct_answers") || "{}");
-    let allParticipantsData = [];
+    // תשובות נכונות: ברירת מחדל מהקוד, עם אפשרות עקיפה מלוח הניהול
+    let correctAnswers = {};
+    questions.forEach((q, i) => { if (q.correct) correctAnswers[i] = q.correct; });
+    try {
+      const saved = JSON.parse(localStorage.getItem("noga_correct_answers") || "null");
+      if (saved) correctAnswers = saved;
+    } catch (e) {}
 
+    let allParticipantsData = [];
     let currentQuestionIndex = 0;
     let participantName = "";
     let userAnswers = [];
 
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("hasVoted_Yair")) {
-        showThankYou(localStorage.getItem("votedName") || "");
+      if (localStorage.getItem("hasVoted_Noga")) {
+        showThankYou(localStorage.getItem("votedName_Noga") || "");
       }
     });
 
     function startQuiz() {
-      const input = document.getElementById("userName");
-      participantName = input.value.trim() || "אורח/ת";
+      participantName = document.getElementById("userName").value.trim() || "אורח/ת";
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("quizScreen").classList.remove("hidden");
       renderQuestion();
     }
 
     function renderQuestion() {
-      document.getElementById("questionText").innerText = questions[currentQuestionIndex];
+      const item = questions[currentQuestionIndex];
+      document.getElementById("questionText").innerText = item.q;
       document.getElementById("questionCounter").innerText = `שאלה ${currentQuestionIndex + 1} מתוך ${questions.length}`;
       document.getElementById("progressFill").style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-option";
+        btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${esc(opt)}</span>`;
+        btn.addEventListener("click", () => submitAnswer(opt));
+        list.appendChild(btn);
+      });
     }
 
     function submitAnswer(ans) {
@@ -485,10 +257,8 @@
     async function finishAndSave() {
       document.getElementById("quizScreen").classList.add("hidden");
       showThankYou(participantName);
-
-      localStorage.setItem("hasVoted_Yair", "true");
-      localStorage.setItem("votedName", participantName);
-
+      localStorage.setItem("hasVoted_Noga", "true");
+      localStorage.setItem("votedName_Noga", participantName);
       try {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
@@ -504,20 +274,16 @@
     function showThankYou(name) {
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("quizScreen").classList.add("hidden");
-      if (name) document.getElementById("thankYouTitle").innerText = `תודה שהצבעת, ${name}! 🎉`;
+      if (name) document.getElementById("thankYouTitle").innerText = `תודה ששיחקת, ${name}! 🎉`;
       document.getElementById("thankYouScreen").classList.remove("hidden");
     }
 
     // ניהול סודי
-    let clickCount = 0;
-    let clickTimer;
+    let clickCount = 0, clickTimer;
     document.getElementById("logoTitle").addEventListener("click", () => {
       clickCount++;
       clearTimeout(clickTimer);
-      if (clickCount >= 5) {
-        triggerAdminLogin();
-        clickCount = 0;
-      }
+      if (clickCount >= 5) { triggerAdminLogin(); clickCount = 0; }
       clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
     });
 
@@ -525,12 +291,10 @@
       document.getElementById("loginModal").classList.remove("hidden");
       document.getElementById("adminPassword").focus();
     }
-
     function closeLoginModal() {
       document.getElementById("loginModal").classList.add("hidden");
       document.getElementById("adminPassword").value = "";
     }
-
     function verifyAdminPassword() {
       if (document.getElementById("adminPassword").value.trim() === "443894") {
         closeLoginModal();
@@ -539,21 +303,17 @@
         alert("סיסמה שגויה!");
       }
     }
-
     function openDashboard() {
       document.getElementById("dashboardModal").classList.remove("hidden");
       loadAdminData();
     }
-
     function closeDashboard() {
       document.getElementById("dashboardModal").classList.add("hidden");
     }
 
-    // טעינת נתונים ישירה מגיליון Google Sheets
     async function loadAdminData() {
       const container = document.getElementById("questionsSummaryList");
       container.innerHTML = "טוען הצבעות מ-Google Sheets...";
-
       try {
         const res = await fetch(DIRECT_CSV_URL + "&_t=" + Date.now());
         const text = await res.text();
@@ -565,20 +325,15 @@
       }
     }
 
-    // פירוק תקני לשורות CSV כולל תמיכה מלאה בעברית ומרכאות
     function parseCSVData(csvText) {
       const lines = csvText.trim().split(/\r?\n/);
       if (lines.length <= 1) return [];
-
       const parsed = [];
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
-
         const row = [];
-        let inQuotes = false;
-        let token = "";
-
+        let inQuotes = false, token = "";
         for (let j = 0; j < line.length; j++) {
           const char = line[j];
           if (char === '"') {
@@ -591,31 +346,19 @@
           }
         }
         row.push(token.trim().replace(/^"|"$/g, ''));
-
         if (row.length >= 2) {
-          const pName = row[1] ? row[1].trim() : "אנונימי";
           const answers = [];
-          for (let q = 2; q <= 11; q++) {
-            answers.push(row[q] ? row[q].trim() : "");
-          }
-
-          parsed.push({
-            timestamp: row[0],
-            name: pName,
-            answers: answers
-          });
+          for (let q = 2; q < 2 + questions.length; q++) answers.push(row[q] ? row[q].trim() : "");
+          parsed.push({ timestamp: row[0], name: row[1] ? row[1].trim() : "אנונימי", answers });
         }
       }
       return parsed;
     }
 
     function setCorrectAnswer(qIndex, val) {
-      if (correctAnswers[qIndex] === val) {
-        delete correctAnswers[qIndex];
-      } else {
-        correctAnswers[qIndex] = val;
-      }
-      localStorage.setItem("yair_correct_answers", JSON.stringify(correctAnswers));
+      if (correctAnswers[qIndex] === val) delete correctAnswers[qIndex];
+      else correctAnswers[qIndex] = val;
+      try { localStorage.setItem("noga_correct_answers", JSON.stringify(correctAnswers)); } catch (e) {}
       renderAdminDashboard();
     }
 
@@ -623,72 +366,48 @@
       const container = document.getElementById("questionsSummaryList");
       container.innerHTML = "";
 
-      const totalParticipants = allParticipantsData.length;
-
-      questions.forEach((q, idx) => {
-        let yesVotes = 0;
-        let noVotes = 0;
-
-        allParticipantsData.forEach(p => {
-          if (p.answers && p.answers[idx] === "יאיר") yesVotes++;
-          if (p.answers && p.answers[idx] === "לא יאיר") noVotes++;
-        });
-
-        const correct = correctAnswers[idx];
-
+      questions.forEach((item, idx) => {
         const card = document.createElement("div");
         card.className = "q-summary-card";
-        card.innerHTML = `
-          <div class="q-summary-title">${idx + 1}. ${q}</div>
-          <div class="q-stats-row">
-            <span style="color: #34d399;">יאיר לגמרי: <b>${yesVotes}</b> הצבעות</span>
-            <span style="color: #fb7185;">לא יאיר: <b>${noVotes}</b> הצבעות</span>
-          </div>
-          <div class="correct-selector">
-            <span>קבע תשובה נכונה:</span>
-            <button class="choice-btn ${correct === 'יאיר' ? 'selected-yes' : ''}" onclick="setCorrectAnswer(${idx}, 'יאיר')">✓ יאיר</button>
-            <button class="choice-btn ${correct === 'לא יאיר' ? 'selected-no' : ''}" onclick="setCorrectAnswer(${idx}, 'לא יאיר')">✗ לא יאיר</button>
-          </div>
-        `;
+        const title = document.createElement("div");
+        title.className = "q-summary-title";
+        title.textContent = `${idx + 1}. ${item.q}`;
+        card.appendChild(title);
+
+        item.options.forEach((opt, oi) => {
+          const votes = allParticipantsData.filter(p => p.answers[idx] === opt).length;
+          const row = document.createElement("div");
+          row.className = "opt-row" + (correctAnswers[idx] === opt ? " is-correct" : "");
+          row.innerHTML = `<span>${LETTERS[oi]}. ${esc(opt)}${correctAnswers[idx] === opt ? " ✓" : ""}</span><span class="count">${votes} הצבעות</span>`;
+          row.addEventListener("click", () => setCorrectAnswer(idx, opt));
+          card.appendChild(row);
+        });
         container.appendChild(card);
       });
 
       const tbody = document.getElementById("leaderboardBody");
       tbody.innerHTML = "";
-
-      if (totalParticipants === 0) {
+      if (allParticipantsData.length === 0) {
         tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">אין עדיין הצבעות בגיליון.</td></tr>`;
         return;
       }
 
+      const evaluatedCount = Object.keys(correctAnswers).length;
       const scoredList = allParticipantsData.map(p => {
         let score = 0;
-        let evaluatedCount = 0;
         questions.forEach((_, idx) => {
-          if (correctAnswers[idx]) {
-            evaluatedCount++;
-            if (p.answers && p.answers[idx] === correctAnswers[idx]) {
-              score++;
-            }
-          }
+          if (correctAnswers[idx] && p.answers[idx] === correctAnswers[idx]) score++;
         });
-        return {
-          name: p.name,
-          score: score,
-          evaluatedCount: evaluatedCount,
-          percent: evaluatedCount > 0 ? Math.round((score / evaluatedCount) * 100) : 0
-        };
+        return { name: p.name, score, percent: evaluatedCount ? Math.round((score / evaluatedCount) * 100) : 0 };
       });
-
       scoredList.sort((a, b) => b.score - a.score);
 
       scoredList.forEach(item => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td style="text-align: right; font-weight: bold; color: #fff;">${item.name || "אנונימי"}</td>
-          <td style="text-align: center;"><span class="score-badge">${item.score} / ${item.evaluatedCount || questions.length}</span></td>
-          <td style="text-align: center;">${item.percent}%</td>
-        `;
+          <td style="text-align: right; font-weight: bold; color: #fff;">${esc(item.name || "אנונימי")}</td>
+          <td style="text-align: center;"><span class="score-badge">${item.score} / ${evaluatedCount}</span></td>
+          <td style="text-align: center;">${item.percent}%</td>`;
         tbody.appendChild(tr);
       });
     }
